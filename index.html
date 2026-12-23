@@ -1,1398 +1,341 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Baston – detectare obiecte</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#000000">
-  <style>
-    html, body { margin: 0; height: 100%; background: #000; color: #fff;
-                 font-family: system-ui, sans-serif; overscroll-behavior: none; }
-    /* v4.6: no pull-to-refresh, no text selection / long-press menu on the big button */
-    #main { position: fixed; inset: 0; width: 100%; height: 100%; border: 0;
-            padding: 0; background: #000; color: #fff; cursor: pointer;
-            touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-    #hold { position: absolute; left: 0; bottom: 0; height: 12px; width: 0; background: #f33; }
-    #main:focus-visible { outline: 6px solid #ff0; outline-offset: -6px; }
-    #main video, #main canvas { position: absolute; inset: 0; width: 100%; height: 100%;
-                                object-fit: cover; }
-    #label { position: absolute; left: 0; right: 0; bottom: 8%; padding: 1rem;
-             font-size: 2rem; font-weight: 700; text-align: center;
-             background: rgba(0,0,0,.65); }
-    #cane { position: absolute; left: 0; right: 0; top: 0; padding: .5rem;
-            font-size: 1.4rem; text-align: center; background: rgba(0,0,0,.65); }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden;
-               clip: rect(0 0 0 0); white-space: nowrap; }
-
-    /* ---------- Developer dashboard (?debug=1) ---------- */
-    #dash { display: none; }
-    body.debug { height: auto; background: #111; font: 13px/1.35 ui-monospace, Consolas, monospace; }
-    body.debug #main { display: none; }
-    body.debug #dash { display: block; padding: 6px; }
-    #bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px;
-           padding: 6px; background: #222; border-bottom: 1px solid #444; }
-    #dash button { font: inherit; padding: 8px 12px; background: #333; color: #fff;
-                   border: 1px solid #666; border-radius: 4px; }
-    .btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    #grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
-    .panel { background: #1a1a1a; border: 1px solid #333; border-radius: 4px; padding: 6px; }
-    .panel h3 { margin: 0 0 4px; font-size: 12px; color: #9cf; font-weight: 600; }
-    .panel canvas { width: 100%; display: block; }
-    #view { position: relative; width: 100%; aspect-ratio: 3 / 4; background: #000; }
-    #view video, #view canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-    #stats { white-space: pre; overflow-x: auto; }
-    #tracks { width: 100%; border-collapse: collapse; font-size: 11px; }
-    #tracks td, #tracks th { border-bottom: 1px solid #333; padding: 2px 3px; text-align: left; white-space: nowrap; }
-    #log { height: 220px; overflow-y: auto; white-space: pre-wrap; font-size: 11px; }
-    .ctl { display: grid; grid-template-columns: 150px 1fr 60px; gap: 4px; align-items: center; }
-    .ctl input { width: 100%; }
-    #urlOut { word-break: break-all; color: #9f9; font-size: 11px; }
-    #caneCfgInfo { color: #c6f; margin-bottom: 4px; }
-    #linkBanner { display: none; padding: 8px 10px; margin-bottom: 6px; border-radius: 4px; font-weight: 600; }
-    body.debug #linkBanner { display: block; }
-    #linkBanner.ok { background: #143; color: #9f9; }
-    #linkBanner.bad { background: #411; color: #fbb; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* The cane app moved to app/. Old links that carry its settings (?baston=1, ?view=…, ?share=…,
+   ?debug=1 …) and the app installed on a phone's home screen are sent there, settings unchanged. */
+(function () {
+  var p = new URLSearchParams(location.search);
+  var appKeys = ['baston', 'view', 'share', 'debug', 'voce', 'model', 'fov', 'lat', 'off', 'h', 'bias', 'scale', 'broker', 'mqttjs'];
+  var installed = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+  if (installed || appKeys.some(function (k) { return p.has(k); })) location.replace('app/' + location.search + location.hash);
+})();
+</script>
+<title>Baston inteligent</title>
+<meta name="description" content="Modul atașabil pe bastonul alb care avertizează prin vibrații obstacolele de la nivelul pieptului și capului. Proiect al studenților de la Mecatronică, UTCN Cluj-Napoca.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f2);--muted:light-dark(#3d3d3d,#c8c8c8);--line:light-dark(#d6d6d6,#363636);--panel:light-dark(#f3f3f1,#1c1c1c);--yel:#f6c500;--yel2:#e3b200;--red:#d61f1f;--blk:#111111}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+html[lang="ro"] body [lang="en"]{display:none!important}
+html[lang="en"] body [lang="ro"]{display:none!important}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.hero :focus-visible{outline-color:var(--blk)}
+.skip{position:absolute;left:12px;top:-60px;background:var(--blk);color:#fff;padding:10px 14px;z-index:20;border-radius:6px}
+.skip:focus{top:12px}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+nav{position:sticky;top:0;z-index:10;background:var(--yel);color:var(--blk);border-bottom:2px solid var(--blk)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:10px max(5vw,16px);max-width:none}
+.brand{font-weight:700;font-size:19px;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px;min-height:44px}
+.brand svg{flex:none}
+nav ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0}
+nav ul a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700}
+nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
+.lang{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border:2px solid var(--blk);border-radius:999px;background:#fff;color:var(--blk);cursor:pointer}
+.lang:hover{background:var(--blk);color:#fff}
+.hero{background:var(--yel);color:var(--blk);padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,54px)}
+h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:18px}
+h3{font-size:22px;margin-bottom:8px}
+.lede{font-size:19px;margin:0 0 18px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--blk)}
+.btn.dark{background:var(--blk);color:#fff}
+.btn.dark:hover{background:#333}
+.btn.light{background:transparent;color:var(--blk)}
+.btn.light:hover{background:#fff}
+.scene{margin-top:28px}
+.scene svg{display:block;width:100%;height:auto;max-height:520px}
+.scene text{font-family:"Atkinson Hyperlegible",Verdana,sans-serif;font-weight:700;fill:var(--blk);paint-order:stroke;stroke:var(--yel);stroke-width:7px;stroke-linejoin:round}
+.echo{animation:ping 1.6s ease-out infinite;transform-origin:588px 134px;transform-box:view-box}
+.echo.e2{animation-delay:.5s}
+@keyframes ping{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){.echo{animation:none;opacity:1}}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.fact{border-top:4px solid var(--ink);padding-top:14px}
+.big{display:block;font-size:clamp(36px,4.4vw,52px);font-weight:700;line-height:1;margin-bottom:8px;white-space:nowrap}
+.fact p{margin:0;color:var(--muted)}
+.how{background:var(--panel)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card p{margin:0 0 14px}
+.tag{display:inline-block;font-size:14px;font-weight:700;background:var(--yel);color:var(--blk);padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.rh{display:grid;gap:10px;margin:18px 0 10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;align-items:center}
+.row b{font-size:15px}
+.track{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--line)}
+.track i{display:block;height:100%}
+.track .on{background:var(--ink)}
+.note{font-size:15px;color:var(--muted);margin:6px 0 0}
+.say{border-left:6px solid var(--yel);padding:14px 18px;margin:18px 0;font-size:22px;font-weight:700;background:var(--panel);border-radius:0 10px 10px 0}
+.say small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.rules li{border:2px solid var(--ink);border-radius:14px;padding:18px}
+.rules b{display:block;font-size:19px;margin-bottom:6px;line-height:1.2}
+.rules span{color:var(--muted);font-size:16px}
+.time{list-style:none;margin:0;padding:0;border-left:4px solid var(--ink);max-width:860px}
+.time li{position:relative;padding:0 0 26px 28px}
+.time li::before{content:"";position:absolute;left:-12px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--yel);border:3px solid var(--ink)}
+.time li.plan::before{background:var(--bg)}
+.time .when{font-weight:700;white-space:nowrap}
+.time .st{font-size:14px;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:999px;border:1.5px solid var(--ink)}
+.time p{margin:4px 0 0;max-width:62ch}
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.person{border-top:4px solid var(--yel);padding-top:12px}
+.person b{display:block;font-size:19px}
+.person span{color:var(--muted);font-size:16px}
+.contact{background:var(--blk);color:#fff}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.contact p{margin:0 0 14px;max-width:56ch}
+.contact ul{margin:0;padding-left:20px}
+.contact li{margin-bottom:8px}
+.mail{display:inline-block;font-size:clamp(20px,2.6vw,28px);font-weight:700;color:var(--yel);overflow-wrap:anywhere}
+.contact :focus-visible{outline-color:var(--yel)}
+footer{font-size:15px;color:var(--muted);padding:22px max(5vw,16px);border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.hero .top,.two,.contact .wrap{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav ul{display:none}.rules,.team{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.lede{font-size:18px}}
+</style>
 </head>
 <body>
-  <!-- User mode: the whole screen is one button (TalkBack: double-tap). -->
-  <button id="main" type="button">
-    <video id="video" playsinline muted aria-hidden="true"></video>
-    <canvas id="overlay" aria-hidden="true"></canvas>
-    <span id="cane" aria-hidden="true"></span>
-    <span id="label">Pornește detectarea</span>
-    <span id="hold" aria-hidden="true"></span>
-  </button>
-  <div id="live" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
-
-  <!-- Developer dashboard: only with ?debug=1 -->
-  <div id="dash" lang="en">
-    <div id="bar">
-      <button id="bStart" type="button">Start camera</button>
-      <button id="bCane" type="button">Connect cane</button>
-      <button id="bVoice" type="button">Voice: on</button>
-      <button id="bExport" type="button">Export log (JSON)</button>
+<a class="skip" href="#main"><span lang="ro">Sari la conținut</span><span lang="en">Skip to content</span></a>
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="brand" href="#main">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="5" y1="3" x2="21" y2="23" stroke="#111" stroke-width="6" stroke-linecap="round"/><line x1="5" y1="3" x2="21" y2="23" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="17" y1="18" x2="21" y2="23" stroke="#d61f1f" stroke-width="3" stroke-linecap="round"/></svg>
+      <span lang="ro">Baston inteligent</span><span lang="en">Smart cane</span>
+    </a>
+    <ul>
+      <li><a href="#cum"><span lang="ro">Cum funcționează</span><span lang="en">How it works</span></a></li>
+      <li><a href="#stadiu"><span lang="ro">Stadiu</span><span lang="en">Progress</span></a></li>
+      <li><a href="#echipa"><span lang="ro">Echipa</span><span lang="en">Team</span></a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="lang" id="langBtn" type="button"><span lang="en">Română</span><span lang="ro">English</span></button>
+  </div>
+</nav>
+<main id="main">
+<header class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <h1><span lang="ro">Avertizare pentru obstacolele pe care bastonul alb nu le atinge</span><span lang="en">A warning for the obstacles a white cane can't touch</span></h1>
+      <div>
+        <p class="lede"><span lang="ro">Un modul care se prinde pe bastonul pe care îl folosiți deja. Vibrează în mâner când în față apare ceva la nivelul pieptului sau al capului, iar telefonul vă spune ce este.</span><span lang="en">A module that clips onto the cane you already use. It vibrates in the handle when something is ahead at chest or head height, and your phone tells you what it is.</span></p>
+        <div class="cta">
+          <a class="btn dark" href="#contact"><span lang="ro">Vreau să testez</span><span lang="en">I want to test it</span></a>
+          <a class="btn light" href="#parteneri"><span lang="ro">Parteneri și investitori</span><span lang="en">Partners and investors</span></a>
+        </div>
+      </div>
     </div>
-    <div id="linkBanner"></div>
-    <div id="grid">
-      <div class="panel"><h3>Camera + detections (grey dashed = seen by the model, filtered out)</h3><div id="view"></div></div>
-      <div class="panel"><h3>Top-down map (you at the bottom, metres)</h3><canvas id="radar" height="360"></canvas></div>
-      <div class="panel"><h3>Cane sensor – last 10 s (slant cm)</h3><canvas id="caneplot" height="260"></canvas></div>
-      <div class="panel"><h3>Cane sensor – side view</h3><canvas id="side" height="220"></canvas></div>
-      <div class="panel"><h3>Status</h3><div id="stats"></div></div>
-      <div class="panel"><h3>Cane vibration settings (saved on the cane)</h3><div id="caneCfgInfo"></div><div id="caneCfgCtl"></div></div>
-      <div class="panel"><h3>Camera tuning (applied on the phone, saved there)</h3><div id="controls"></div><div id="urlOut"></div></div>
-      <div class="panel" style="grid-column: 1 / -1"><h3>Tracks</h3><div style="overflow-x:auto"><table id="tracks"></table></div></div>
-      <div class="panel" style="grid-column: 1 / -1"><h3>Log (spoken + decisions)</h3><div id="log"></div></div>
+    <figure class="scene" style="margin-left:0;margin-right:0;margin-bottom:0">
+      <svg viewBox="0 0 760 400" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="dome" width="22" height="16" patternUnits="userSpaceOnUse"><circle cx="11" cy="8" r="5" fill="#d4a400"/><circle cx="10" cy="7" r="2" fill="#ffe27a"/></pattern>
+          <linearGradient id="beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#d61f1f" stop-opacity=".55"/><stop offset="1" stop-color="#d61f1f" stop-opacity=".12"/></linearGradient>
+        </defs>
+        <rect x="0" y="352" width="760" height="48" fill="#ebb900"/>
+        <rect x="0" y="352" width="760" height="48" fill="url(#dome)"/>
+        <line x1="0" y1="351" x2="760" y2="351" stroke="#111" stroke-width="4"/>
+        <g transform="translate(26 0)">
+        <path d="M676 352 L680 120 Q684 80 690 40 L704 40 Q706 90 704 130 L708 352 Z" fill="#3b2a1a"/>
+        <path d="M684 150 Q640 132 600 130 Q575 129 556 136 L554 128 Q580 118 604 120 Q646 120 686 136 Z" fill="#3b2a1a"/>
+        <circle cx="560" cy="122" r="12" fill="#1d5a2c"/><circle cx="582" cy="114" r="10" fill="#246b35"/>
+        <circle cx="700" cy="20" r="62" fill="#1d5a2c"/><circle cx="640" cy="10" r="44" fill="#246b35"/><circle cx="752" cy="60" r="48" fill="#174a24"/>
+        </g>
+        <path d="M262 240 L566 111 A330 330 0 0 1 592 257 Z" fill="url(#beam)" stroke="#d61f1f" stroke-width="2" stroke-dasharray="6 6"/>
+        <path class="echo" d="M574 122 A18 18 0 0 0 574 146" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>
+        <path class="echo e2" d="M564 114 A28 28 0 0 0 564 154" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+        <g fill="#111">
+          <path d="M150 226 L116 346" stroke="#111" stroke-width="22" stroke-linecap="round"/>
+          <path d="M168 226 L204 346" stroke="#111" stroke-width="22" stroke-linecap="round"/>
+          <ellipse cx="110" cy="349" rx="18" ry="6"/><ellipse cx="212" cy="349" rx="18" ry="6"/>
+          <rect x="134" y="114" width="48" height="118" rx="20"/>
+          <circle cx="160" cy="88" r="21"/>
+          <rect x="182" y="208" width="12" height="20" rx="3" fill="#333"/>
+        </g>
+        <line x1="212" y1="212" x2="430" y2="348" stroke="#111" stroke-width="10" stroke-linecap="round"/>
+        <line x1="214" y1="213" x2="428" y2="347" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        <line x1="390" y1="323" x2="428" y2="347" stroke="#d61f1f" stroke-width="5" stroke-linecap="round"/>
+        <path d="M174 132 L212 210" stroke="#111" stroke-width="16" stroke-linecap="round"/>
+        <line x1="206" y1="208" x2="232" y2="224" stroke="#111" stroke-width="14" stroke-linecap="round"/>
+        <g transform="translate(250 236) rotate(32)">
+          <rect x="-24" y="-15" width="48" height="30" rx="7" fill="#fff" stroke="#111" stroke-width="3.5"/>
+          <circle cx="16" cy="-6" r="4.5" fill="#111"/><circle cx="16" cy="6" r="4.5" fill="#111"/>
+        </g>
+        <ellipse cx="430" cy="348" rx="46" ry="7" fill="none" stroke="#111" stroke-width="2.5" stroke-dasharray="5 5"/>
+        <line x1="400" y1="74" x2="420" y2="172" stroke="#111" stroke-width="2.5"/>
+        <text x="270" y="62" font-size="29" lang="ro">Modulul: talie → cap</text>
+        <text x="270" y="62" font-size="29" lang="en">Module: waist to head</text>
+        <text x="466" y="334" font-size="27" lang="ro">Bastonul: solul</text>
+        <text x="466" y="334" font-size="27" lang="en">Cane: the ground</text>
+      </svg>
+      <figcaption class="sr"><span lang="ro">Desen: o persoană merge cu bastonul alb. Vârful bastonului verifică solul din față, iar fasciculul modulului, prins sub mâner, acoperă zona de la talie la cap și detectează o creangă joasă.</span><span lang="en">Drawing: a person walks with a white cane. The cane tip checks the ground ahead, while the beam from the module under the handle covers waist to head height and detects a low branch.</span></figcaption>
+    </figure>
+  </div>
+</header>
+<section class="band" aria-labelledby="h-problem">
+  <div class="wrap">
+    <h2 id="h-problem"><span lang="ro">De ce</span><span lang="en">Why</span></h2>
+    <div class="facts">
+      <div class="fact">
+        <span class="big"><span lang="ro">Peste vârf</span><span lang="en">Above the tip</span></span>
+        <p><span lang="ro">Bastonul alb simte doar ce atinge pe sol. Crengile, oglinzile de camion, indicatoarele și ușile de portbagaj trec pe deasupra lui și lovesc la nivelul pieptului sau al capului.</span><span lang="en">A white cane only feels what it touches on the ground. Branches, truck mirrors, signs and open tailgates pass above it and hit at chest or head height.</span></p>
+      </div>
+      <div class="fact">
+        <span class="big">6.990 lei</span>
+        <p><span lang="ro">costă singurul baston inteligent vândut în România, plus un abonament lunar pentru aplicație.</span><span lang="en">is the price of the only smart cane sold in Romania, plus a monthly app subscription.</span></p>
+      </div>
+      <div class="fact">
+        <span class="big"><span lang="ro">Nimic la mijloc</span><span lang="en">Nothing between</span></span>
+        <p><span lang="ro">Între un baston clasic de câteva sute de lei și cel inteligent nu există o variantă accesibilă care să se adauge bastonului pe care îl aveți deja.</span><span lang="en">Between a classic cane costing a few hundred lei and the smart one, there is no affordable option that adds onto the cane you already own.</span></p>
+      </div>
     </div>
   </div>
-
-  <script>
-  // Baston v4.5 — Team 05.
-  // Phone camera -> object detector (MediaPipe EfficientDet-Lite, fallback COCO-SSD) -> tracking with
-  // class voting -> distance from object height AND from where it touches the ground (phone tilt sensor)
-  // -> polar position -> THE LIST -> only what matters is spoken.
-  // Cane over Bluetooth (?baston=1): its measured distance names the object in front, corrects the
-  // camera's distance scale over time, and gives "Obstacol" when the camera can't name what the cane feels.
-  // ?debug=1 = developer dashboard. Frames are processed in memory only, never stored or sent.
-  // v4.2+: ?share=CODE on the phone streams detections + cane data (no images) to any number of
-  // screens opened with ?view=CODE (laptop, tablet). v4.4: via MQTT (two public brokers at once).
-  // v4.5: cane firmware v4.5 senses to 4 m (vibrates only in its own zone); dashboard reads and
-  // changes the cane's vibration settings over Bluetooth, "Feel the rhythms" button, 4.5 m plots,
-  // side view with head/waist height. Works with older firmware (settings panel then says so).
-  // v4.6: phone - one tap (TalkBack: double-tap) starts; STOP needs holding 2 s (or 3 taps within
-  // 3 s), so accidental touches do nothing while running; no pull-to-refresh. Sharing - two extra
-  // brokers on port 443 (venue Wi-Fi often blocks 8884/8084), per-broker status on both screens.
-  // Dashboard (?view=CODE) now sends all tuning: cane vibration settings, rhythm demo, camera
-  // tuning, voice on/off. The phone applies it (camera tuning saved on the phone) and logs it.
-
-  // ================= Settings =================
-  const params = new URLSearchParams(location.search);
-  let saved = {};                         // v4.6: camera tuning sent from the dashboard, kept on the phone
-  try { saved = JSON.parse(localStorage.getItem('baston.cam') || '{}') || {}; } catch (e) {}
-  const num = (k, d) => (params.has(k) && params.get(k) !== '' && !isNaN(+params.get(k))) ? +params.get(k)
-                      : (typeof saved[k] === 'number' ? saved[k] : d);
-  const VIEW      = params.get('view') || '';            // this screen only shows a phone's dashboard
-  const SHARE     = VIEW ? '' : (params.get('share') || '');   // this phone shares its dashboard
-  const DEBUG     = params.get('debug') === '1' || !!VIEW;
-  const USE_CANE  = params.get('baston') === '1';
-  const MODEL     = params.get('model') || 'lite0';           // lite0 | lite2 | ssd
-  let USE_VOICE   = !VIEW && (params.get('voce') === '1' || DEBUG);
-  let VFOV_DEG    = num('fov', 0);        // camera vertical field of view (portrait); 0 = auto 64°
-  let CORRIDOR_HALF_M = num('lat', 0.5);  // half the width of my walking path
-  let CAM_OFFSET_M    = num('off', 0);    // camera right of body centre (+) / left (-)
-  let CAM_H_M         = num('h', 1.0);    // camera lens height above the floor (belt)
-  let SCORE_BIAS      = num('bias', 0);   // added to every class threshold (+ = stricter)
-  let camScale        = num('scale', 1);  // camera distance correction, learned from the cane
-
-  const LOOP_MS_FAST = 15, LOOP_MS_SLOW = 100;
-  const CONFIRM_HITS = 2, MAX_MISSES = 5;
-  const GAP_MS = 1500, SAME_TRACK_MS = 2500, NEAR_REPEAT_MS = 5000, CLASS_MEMORY_MS = 8000;
-  const NEAR_M = 1.5;
-  const YAW_TOL_DEG = 5, AHEAD_DEG = 12;
-  const APPROACH_MAX_M = 10, INFO_MEMORY_MS = 30000;
-
-  // Cane
-  const SVC_UUID  = 'ec8422ab-c76c-4afc-ab70-bbfa0dda990f';
-  const DIST_UUID = '6bbc5371-56f1-40b2-a7f2-6d62bc96311e';
-  const DBG_UUID  = '9d67ed6f-8121-4095-a5e4-d8d4bb529560';
-  const CFG_UUID  = '3c1a7e52-9b4d-4f0e-8a6c-2d5e7f9b1a40';   // firmware v4.5+: settings + commands
-  const CANE_BODY_M = 0.35;     // must match BODY_OFFSET_CM in the firmware
-  const SWEEP_MS = 700, UNKNOWN_M = 1.5, UNKNOWN_HOLD_MS = 600, UNKNOWN_REARM_MS = 2000;
-  const FUSE_MAX_RATIO = 1.8;   // camera estimate must be within x1.8 of the cane to be matched
-
-  // ===== THE LIST =====
-  // rule 'path' = only when in my way / about to be touched; 'moving' = in my way or approaching;
-  // 'info' = landmark, once per 30 s. max = ignore beyond (m). minScore = detector confidence needed.
-  // group = classes the detector confuses with each other; a track keeps the majority vote.
-  //                  Romanian         height prio moves rule     max  minScore group
-  const CLASSES = {
-    'person':        ['Persoană',      1.7,  2, true,  'moving', 3,   0.50, 'person'],
-    'bicycle':       ['Bicicletă',     1.0,  3, true,  'moving', 6,   0.45, 'twowheel'],
-    'motorcycle':    ['Motocicletă',   1.1,  3, true,  'moving', 8,   0.45, 'twowheel'],
-    'car':           ['Mașină',        1.5,  3, true,  'moving', 4,   0.50, 'vehicle'],
-    'bus':           ['Autobuz',       3.0,  3, true,  'moving', 6,   0.50, 'vehicle'],
-    'truck':         ['Camion',        3.0,  3, true,  'moving', 6,   0.50, 'vehicle'],
-    'dog':           ['Câine',         0.55, 2, true,  'moving', 3,   0.50, 'dog'],
-    'traffic light': ['Semafor',       null, 1, false, 'info',   15,  0.45, 'light'],
-    'fire hydrant':  ['Hidrant',       0.7,  1, false, 'path',   4,   0.55, 'hydrant'],
-    'parking meter': ['Parcometru',    1.3,  1, false, 'path',   4,   0.55, 'meter'],
-    'bench':         ['Bancă',         0.8,  1, false, 'path',   4,   0.50, 'seat'],
-    'chair':         ['Scaun',         0.9,  1, false, 'path',   4,   0.45, 'seat'],
-    'couch':         ['Canapea',       0.85, 1, false, 'path',   4,   0.50, 'seat'],
-    'dining table':  ['Masă',          0.75, 1, false, 'path',   4,   0.50, 'table'],
-    'potted plant':  ['Ghiveci',       0.6,  1, false, 'path',   4,   0.50, 'plant'],
-    'suitcase':      ['Valiză',        0.6,  1, false, 'path',   3,   0.50, 'bag'],
-    'backpack':      ['Rucsac',        0.5,  1, false, 'path',   3,   0.55, 'bag'],
+</section>
+<section class="band how" id="cum" aria-labelledby="h-how">
+  <div class="wrap">
+    <h2 id="h-how"><span lang="ro">Cum funcționează</span><span lang="en">How it works</span></h2>
+    <div class="two">
+      <article class="card">
+        <span class="tag"><span lang="ro">Pe baston</span><span lang="en">On the cane</span></span>
+        <h3><span lang="ro">Vibrații care spun cât de aproape</span><span lang="en">Vibration that tells you how close</span></h3>
+        <p><span lang="ro">Un senzor ultrasonic privește înainte, ușor în sus. Când ceva apare la mai puțin de 2 metri, mânerul vibrează în impulsuri tot mai dese, iar la nivelul vârfului bastonului vibrația devine continuă.</span><span lang="en">An ultrasonic sensor looks forward and slightly up. When something comes within 2 metres, the handle pulses faster and faster, and becomes continuous at the distance of the cane tip.</span></p>
+        <div class="rh" id="rhythms" aria-hidden="true"></div>
+        <p class="note"><span lang="ro">Ritmurile reale, la setările implicite. Fiecare utilizator le poate regla din aplicație; setările rămân salvate în modul.</span><span lang="en">The real rhythms at default settings. Each user can adjust them from the app; settings stay saved in the module.</span></p>
+      </article>
+      <article class="card">
+        <span class="tag"><span lang="ro">Pe telefon</span><span lang="en">On the phone</span></span>
+        <h3><span lang="ro">Camera spune ce este</span><span lang="en">The camera says what it is</span></h3>
+        <p><span lang="ro">Telefonul, purtat la centură, recunoaște obiectele din cale și le anunță în română, prin cititorul de ecran al utilizatorului (TalkBack sau VoiceOver) și căștile Bluetooth.</span><span lang="en">The phone, worn on the belt, recognises objects in the path and announces them in Romanian through the user's own screen reader (TalkBack or VoiceOver) and Bluetooth headphones.</span></p>
+        <p class="say"><span lang="ro">„Bicicletă, în față, la dreapta.”</span><span lang="en">“Bicycle ahead, on the right.”</span><small><span lang="ro">Exemplu de anunț</span><span lang="en">Example announcement, spoken in Romanian</span></small></p>
+        <p><span lang="ro">Imaginile sunt procesate doar în memoria telefonului. Nu sunt salvate și nu pleacă nicăieri.</span><span lang="en">Images are processed only in the phone's memory. They are never saved or sent anywhere.</span></p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="band" aria-labelledby="h-rules">
+  <div class="wrap">
+    <h2 id="h-rules"><span lang="ro">Ce promitem</span><span lang="en">What we commit to</span></h2>
+    <ul class="rules">
+      <li><b><span lang="ro">Funcționează fără telefon</span><span lang="en">Works without the phone</span></b><span><span lang="ro">Avertizarea rulează pe modul. Dacă telefonul se descarcă, bastonul tot vibrează.</span><span lang="en">Warnings run on the module. If the phone dies, the cane still vibrates.</span></span></li>
+      <li><b><span lang="ro">Completează, nu înlocuiește</span><span lang="en">Adds, never replaces</span></b><span><span lang="ro">Vârful bastonului și instruirea de orientare rămân pe primul loc.</span><span lang="en">The cane tip and orientation training come first.</span></span></li>
+      <li><b><span lang="ro">Fără date sensibile</span><span lang="en">No sensitive data</span></b><span><span lang="ro">Fără imagini salvate, fără recunoaștere facială, fără istoric al locațiilor.</span><span lang="en">No stored images, no face recognition, no location history.</span></span></li>
+      <li><b><span lang="ro">Construit cu utilizatorii</span><span lang="en">Built with users</span></b><span><span lang="ro">Fiecare versiune este testată de persoane nevăzătoare înainte să mergem mai departe.</span><span lang="en">Every version is tested by blind users before we move on.</span></span></li>
+    </ul>
+  </div>
+</section>
+<section class="band how" id="stadiu" aria-labelledby="h-status">
+  <div class="wrap">
+    <h2 id="h-status"><span lang="ro">Unde suntem</span><span lang="en">Where we are</span></h2>
+    <ol class="time">
+      <li><span class="when"><span lang="ro">Noiembrie 2026</span><span lang="en">November 2026</span></span><span class="st"><span lang="ro">realizat</span><span lang="en">done</span></span>
+        <p><span lang="ro">Prototip funcțional, prezentat la finala ACTSEED.TECH de la UTCN și testat cu utilizatori nevăzători din Cluj, cu sprijinul asociației locale a nevăzătorilor.</span><span lang="en">Working prototype, shown at the ACTSEED.TECH final at UTCN and tested with blind users in Cluj, with the support of the local association of blind people.</span></p></li>
+      <li class="plan"><span class="when"><span lang="ro">Decembrie 2026</span><span lang="en">December 2026</span></span><span class="st"><span lang="ro">în lucru</span><span lang="en">in progress</span></span>
+        <p><span lang="ro">Prima placă electronică proprie (PCB), în locul firelor de prototipare.</span><span lang="en">Our first custom circuit board (PCB), replacing prototype wiring.</span></p></li>
+      <li class="plan"><span class="when"><span lang="ro">Începutul lui 2027</span><span lang="en">Early 2027</span></span><span class="st"><span lang="ro">planificat</span><span lang="en">planned</span></span>
+        <p><span lang="ro">Carcasă mai mică și mai ușoară, rezistentă la ploaie, testată în mod regulat de un grup de utilizatori.</span><span lang="en">A smaller, lighter, rain-resistant case, tested regularly by a panel of users.</span></p></li>
+      <li class="plan"><span class="when">2027</span><span class="st"><span lang="ro">planificat</span><span lang="en">planned</span></span>
+        <p><span lang="ro">O primă serie pilot, folosită zilnic de utilizatori reali.</span><span lang="en">A first pilot batch, used every day by real users.</span></p></li>
+    </ol>
+  </div>
+</section>
+<section class="band" id="echipa" aria-labelledby="h-team">
+  <div class="wrap">
+    <h2 id="h-team"><span lang="ro">Echipa</span><span lang="en">The team</span></h2>
+    <p style="margin:0 0 22px;max-width:62ch"><span lang="ro">Patru studenți la Mecatronică, Universitatea Tehnică din Cluj-Napoca.</span><span lang="en">Four Mechatronics students at the Technical University of Cluj-Napoca.</span></p>
+    <div class="team">
+      <div class="person"><b>Mario Mandra</b><span lang="ro">Coordonator · hardware, CAD, carcasă</span><span lang="en">Team lead · hardware, CAD, enclosure</span></div>
+      <div class="person"><b>Mario Puica</b><span lang="ro">Mecatronică, UTCN</span><span lang="en">Mechatronics, UTCN</span></div>
+      <div class="person"><b>Sebastian Lera</b><span lang="ro">Mecatronică, UTCN</span><span lang="en">Mechatronics, UTCN</span></div>
+      <div class="person"><b>Darius Valeanu</b><span lang="ro">Mecatronică, UTCN</span><span lang="en">Mechatronics, UTCN</span></div>
+    </div>
+  </div>
+</section>
+<section class="band contact" id="contact" aria-labelledby="h-contact">
+  <div class="wrap">
+    <div>
+      <h2 id="h-contact"><span lang="ro">Hai să vorbim</span><span lang="en">Let's talk</span></h2>
+      <p id="parteneri"><span lang="ro">Căutăm persoane nevăzătoare care vor să testeze prototipul, specialiști în orientare și mobilitate, parteneri și finanțare pentru o primă serie pilot.</span><span lang="en">We are looking for blind people who want to test the prototype, orientation and mobility specialists, partners, and funding for a first pilot batch.</span></p>
+      <ul>
+        <li><span lang="ro">Testare: o sesiune de 30–45 de minute, în Cluj, cu un însoțitor alături.</span><span lang="en">Testing: a 30–45 minute session in Cluj, with a companion beside you.</span></li>
+        <li><span lang="ro">Parteneri și investitori: vă trimitem prezentarea și vă arătăm prototipul.</span><span lang="en">Partners and investors: we'll send our deck and show you the prototype.</span></li>
+      </ul>
+    </div>
+    <div>
+      <p><span lang="ro">Scrieți-ne la</span><span lang="en">Write to us at</span></p>
+      <p><a class="mail" id="mail" href="#contact"></a></p>
+      <p style="font-size:15px;opacity:.85">Cluj-Napoca, România</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>© 2026 <span lang="ro">Baston inteligent · UTCN Cluj-Napoca</span><span lang="en">Smart cane · UTCN Cluj-Napoca</span></span>
+    <span><span lang="ro">Prototip în dezvoltare. Nu înlocuiește bastonul alb sau instruirea de orientare.</span><span lang="en">Prototype in development. Does not replace the white cane or orientation training.</span></span>
+  </div>
+</footer>
+<script>
+{
+  const EMAIL = '';
+  const mail = document.getElementById('mail');
+  if (EMAIL) {
+    mail.textContent = EMAIL;
+    mail.href = 'mailto:' + EMAIL;
+  } else {
+    const p = mail.parentElement;
+    p.previousElementSibling.innerHTML = '<span lang="ro">Coordonator echipă</span><span lang="en">Team lead</span>';
+    p.innerHTML = '<span class="mail">Mario Mandra</span>';
+  }
+  const root = document.documentElement;
+  const btn = document.getElementById('langBtn');
+  const setLang = l => {
+    root.lang = l;
+    document.title = l === 'ro' ? 'Baston inteligent' : 'Smart cane';
+    try { localStorage.setItem('lang', l); } catch (e) {}
   };
-  const DET_MIN = 0.3;          // detector threshold; per-class thresholds are applied after
-
-  // ================= Page elements =================
-  const $ = id => document.getElementById(id);
-  const btn = $('main'), label = $('label'), caneLabel = $('cane'), live = $('live');
-  const video = $('video'), canvas = $('overlay'), ctx = canvas.getContext('2d');
-
-  let detector = null, stream = null, running = false, wakeLock = null;
-  const stats = { inferMs: 0, frameTimes: [], spoken: 0, scaleN: 0, pkts: [] };
-  const events = [];            // developer log (numbers and text only, no images)
-
-  function logEvent(type, text, extra) {
-    const e = { t: Date.now(), type, text, ...(extra || {}) };
-    events.push(e);
-    if (events.length > 3000) events.shift();
-    addLogLine(e);
-  }
-  function addLogLine(e) {
-    const { type, text } = e;
-    if (DEBUG) {
-      const el = $('log');
-      const line = document.createElement('div');
-      const ts = new Date(e.t).toTimeString().slice(0, 8);
-      line.textContent = `${ts} [${type}] ${text}`;
-      line.style.color = type === 'say' ? '#ff6' : type === 'error' ? '#f66' : type === 'remote' ? '#6cf' : '#aaa';
-      el.prepend(line);
-      while (el.childNodes.length > 80) el.lastChild.remove();
-    }
-  }
-
-  function announce(text, urgent) {
-    live.textContent = '';
-    setTimeout(() => { live.textContent = text; }, 50);
-    if (USE_VOICE && typeof speechSynthesis !== 'undefined') {
-      if (urgent || !speechSynthesis.speaking) {
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ro-RO';
-        u.rate = 1.1;
-        speechSynthesis.speak(u);
-      }
-    }
-  }
-
-  function setLabel(text) {
-    label.textContent = text;
-    btn.setAttribute('aria-label', text);
-    if (DEBUG) $('bStart').textContent = running ? 'Stop camera' : 'Start camera';
-  }
-
-  async function keepAwake() {
-    try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (running && document.visibilityState === 'visible') keepAwake();
-  });
-
-  // ================= Phone tilt (for distance from the ground contact point) =================
-  let pitchDown = null;   // camera axis below horizontal, radians (portrait only)
-  function onOrientation(e) {
-    if (e.beta == null) return;
-    const portrait = (window.innerHeight || 1) >= (window.innerWidth || 0);
-    if (!portrait) { pitchDown = null; return; }
-    const p = (90 - e.beta) * Math.PI / 180;    // beta 90 = phone upright = camera horizontal
-    pitchDown = pitchDown == null ? p : pitchDown + 0.15 * (p - pitchDown);
-  }
-  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('deviceorientation', onOrientation);
-
-  // ================= Detector =================
-  const MP_VER = '0.10.14';
-  function loadScript(src) {
-    return new Promise((ok, bad) => {
-      const s = document.createElement('script');
-      s.src = src; s.onload = ok; s.onerror = bad;
-      document.head.appendChild(s);
-    });
-  }
-
-  async function loadDetector() {
-    if (MODEL !== 'ssd') {
-      try {
-        const mp = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`);
-        const files = await mp.FilesetResolver.forVisionTasks(
-          `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`);
-        const name = MODEL === 'lite2' ? 'efficientdet_lite2' : 'efficientdet_lite0';
-        const url = `https://storage.googleapis.com/mediapipe-models/object_detector/${name}/float16/1/${name}.tflite`;
-        for (const delegate of ['GPU', 'CPU']) {
-          try {
-            const d = await mp.ObjectDetector.createFromOptions(files, {
-              baseOptions: { modelAssetPath: url, delegate },
-              runningMode: 'VIDEO', scoreThreshold: DET_MIN, maxResults: 15,
-              // user mode: only THE LIST; debug mode: everything, so you see what is filtered out
-              ...(DEBUG ? {} : { categoryAllowlist: Object.keys(CLASSES) })
-            });
-            let lastTs = 0;
-            return {
-              name: `${name} (${delegate})`, fast: true,
-              detect: () => {
-                const ts = Math.max(performance.now(), lastTs + 1); lastTs = ts;
-                return d.detectForVideo(video, ts).detections.map(x => ({
-                  class: x.categories[0].categoryName, score: x.categories[0].score,
-                  bbox: [x.boundingBox.originX, x.boundingBox.originY, x.boundingBox.width, x.boundingBox.height]
-                }));
-              }
-            };
-          } catch (e) { logEvent('model', `MediaPipe ${delegate} failed: ${e}`); }
-        }
-      } catch (e) { logEvent('model', `MediaPipe not loaded: ${e}`); }
-    }
-    await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
-    await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
-    const m = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
-    return { name: 'COCO-SSD lite (fallback)', fast: false, detect: () => m.detect(video, 15, DET_MIN) };
-  }
-
-  // ================= Cane over Bluetooth =================
-  let caneDevice = null, caneConnected = false;
-  let caneHist = [];     // [t, ahead-of-body cm or null]       (3 s, for fusion)
-  let dbgHist = [];      // decoded dashboard packets            (12 s, for plots)
-  let caneLog = [];      // [t, cm] 60 s, for export
-  let cfgCharRef = null, caneCfg = null;   // v4.5: cane settings channel and its last read value
-
-  async function openCane() {
-    const server = await caneDevice.gatt.connect();
-    const svc = await server.getPrimaryService(SVC_UUID);
-    const ch = await svc.getCharacteristic(DIST_UUID);
-    ch.addEventListener('characteristicvaluechanged', e => {
-      const v = e.target.value.getUint16(0, true);
-      pushCane(Date.now(), v === 0xFFFF ? null : v);
-    });
-    await ch.startNotifications();
-    try {                                           // firmware v4.2+: dashboard stream
-      const dc = await svc.getCharacteristic(DBG_UUID);
-      dc.addEventListener('characteristicvaluechanged', e => pushDbg(Date.now(), e.target.value));
-      await dc.startNotifications();
-      logEvent('cane', 'dashboard stream on');
-    } catch (e) { logEvent('cane', 'no dashboard stream (firmware older than v4.2)'); }
-    try {                                           // firmware v4.5+: settings
-      cfgCharRef = await svc.getCharacteristic(CFG_UUID);
-      await readCfg();
-      if (caneCfg) logEvent('cane', `firmware v${(caneCfg.fw / 10).toFixed(1)}, settings channel on`);
-    } catch (e) { cfgCharRef = null; caneCfg = null; showCfg(); logEvent('cane', 'no settings channel (firmware older than v4.5)'); }
-    caneConnected = true;
-    logEvent('cane', 'connected');
-  }
-
-  function pushCane(t, cm) {
-    caneHist.push([t, cm]);
-    while (caneHist.length && t - caneHist[0][0] > 3000) caneHist.shift();
-    caneLog.push([t, cm]);
-    while (caneLog.length && t - caneLog[0][0] > 60000) caneLog.shift();
-  }
-
-  function decodeDbg(dv) {
-    const u = i => { const v = dv.getUint16(i, true); return v === 0xFFFF ? null : v; };
-    const f = dv.getUint8(10);
-    return { raw: u(0), filt: u(2), cont: u(4), far: u(6), ground: u(8),
-             motor: !!(f & 1), continuous: !!(f & 2), groundMode: !!(f & 4), bench: !!(f & 8),
-             beamDown: dv.getInt8(11), sensorH: dv.getUint8(12),
-             // firmware v4.4+: approach speed (cm/s, negative = approaching) and rhythm level 0-4
-             speed: dv.byteLength >= 15 ? dv.getInt16(13, true) : null, level: dv.byteLength >= 15 ? (f >> 4) & 7 : null,
-             // firmware v4.5+: sensing range, rhythm demo running
-             sense: dv.byteLength >= 17 ? u(15) : null, demo: dv.byteLength >= 17 && !!(f & 0x80) };
-  }
-  function pushDbg(t, dv) {
-    const p = decodeDbg(dv); p.t = t;
-    dbgHist.push(p);
-    while (dbgHist.length && t - dbgHist[0].t > 12000) dbgHist.shift();
-    stats.pkts.push(t);
-  }
-
-  // ---- cane settings (firmware v4.5+) ----
-  function decodeCfg(dv) {
-    const g = i => dv.getUint16(i, true), fl = dv.getUint8(1);
-    return { fw: dv.getUint8(0), bench: !!(fl & 1), contAuto: !!(fl & 2), vibFar: g(2), cont: g(4), pulse: g(6),
-             gaps: [g(8), g(10), g(12)], hold: g(14), tip: g(16), sense: g(18) };
-  }
-  async function readCfg() {
-    if (!cfgCharRef) return;
-    try { caneCfg = decodeCfg(await cfgCharRef.readValue()); showCfg(); }
-    catch (e) { logEvent('cane', `settings read failed: ${e}`); }
-  }
-  async function writeCfgBytes(bytes, what) {
-    if (!cfgCharRef || !caneConnected) { logEvent('error', 'cane settings: connect the cane first (needs firmware v4.5)'); return; }
-    try {
-      const buf = new Uint8Array(bytes);
-      if (cfgCharRef.writeValueWithResponse) await cfgCharRef.writeValueWithResponse(buf);
-      else await cfgCharRef.writeValue(buf);
-      logEvent('cane', what);
-      setTimeout(readCfg, 400);
-    } catch (e) { logEvent('error', `cane settings not sent: ${e}`); }
-  }
-  function cfgBytes(s) {
-    const b = [0x45];
-    for (const v of [s.vibFar, s.cont, s.pulse, ...s.gaps, s.hold]) b.push(v & 255, (v >> 8) & 255);
-    return b;
-  }
-  function checkCfg(s) {   // same limits as the firmware
-    if (s.cont && s.cont < 20) return 'continuous must be 0 (= at the tip) or at least 20 cm';
-    if (s.cont && s.cont + 15 > s.vibFar) return 'continuous must end at least 15 cm before the vibration zone ends';
-    return '';
-  }
-
-  async function connectCane() {
-    if (!navigator.bluetooth) { logEvent('cane', 'Web Bluetooth not available (Android/desktop Chrome only)'); return; }
-    try {
-      if (!caneDevice) {
-        caneDevice = await navigator.bluetooth.requestDevice({
-          filters: [{ services: [SVC_UUID] }, { namePrefix: 'Baston' }],
-          optionalServices: [SVC_UUID]
-        });
-        caneDevice.addEventListener('gattserverdisconnected', onCaneLost);
-      }
-      await openCane();
-    } catch (e) { logEvent('cane', `not connected: ${e}`); }
-  }
-
-  function onCaneLost() {
-    caneConnected = false;
-    caneHist = [];
-    cfgCharRef = null;
-    logEvent('cane', 'disconnected');
-    if (running || DEBUG) {
-      if (running) announce('Baston deconectat');
-      setTimeout(retryCane, 2000);
-    }
-  }
-
-  async function retryCane() {
-    if (caneConnected || !caneDevice) return;
-    try { await openCane(); if (running) announce('Baston conectat'); }
-    catch (e) { setTimeout(retryCane, 3000); }
-  }
-
-  // Closest thing the cane felt during the last sweep, metres ahead of the body (null = nothing).
-  function caneMetres(now) {
-    let best = null;
-    for (const [t, cm] of caneHist)
-      if (now - t <= SWEEP_MS && cm != null && (best == null || cm < best)) best = cm;
-    return best == null ? null : best / 100;
-  }
-
-  // ================= Geometry =================
-  function vfovRad(W, H) {
-    const portraitDeg = VFOV_DEG || 64;
-    if (H >= W) return portraitDeg * Math.PI / 180;
-    // landscape: the long side is horizontal, so vertical FOV is the "short" one
-    const tanLong = Math.tan(portraitDeg * Math.PI / 360);
-    return 2 * Math.atan(tanLong * H / W);
-  }
-  function hfovRad(W, H) { return 2 * Math.atan(Math.tan(vfovRad(W, H) / 2) * W / H); }
-  function bearingDeg(px, W, H) {
-    return Math.atan((px / W - 0.5) * 2 * Math.tan(hfovRad(W, H) / 2)) * 180 / Math.PI;
-  }
-
-  // ================= Tracking =================
-  let tracks = [], nextId = 1;
-  const classMemory = {};
-  const groupOf = c => CLASSES[c][7];
-
-  function iou(a, b) {
-    const x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]);
-    const x2 = Math.min(a[0] + a[2], b[0] + b[2]), y2 = Math.min(a[1] + a[3], b[1] + b[3]);
-    const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
-    return inter / (a[2] * a[3] + b[2] * b[3] - inter);
-  }
-
-  // Overlap first; if the box jumped (low frame rate, fast motion) accept a nearby box of similar size.
-  function matchScore(a, b) {
-    const i = iou(a, b);
-    if (i > 0.2) return i;
-    const dx = (a[0] + a[2] / 2) - (b[0] + b[2] / 2), dy = (a[1] + a[3] / 2) - (b[1] + b[3] / 2);
-    const diag = Math.hypot((a[2] + b[2]) / 2, (a[3] + b[3]) / 2);
-    const c = 1 - Math.hypot(dx, dy) / (0.6 * diag);
-    const sizeOk = Math.min(a[3], b[3]) / Math.max(a[3], b[3]) > 0.6;
-    return c > 0 && sizeOk ? 0.2 * c : 0;
-  }
-
-  function measure(t, W, H, now) {
-    const [x, y, w, h] = t.box;
-    const realH = CLASSES[t.cls][1];
-    const tanV = Math.tan(vfovRad(W, H) / 2);
-    const topCut = y < 0.02 * H, botCut = y + h > 0.97 * H;
-    let dH = null, dG = null;
-    if (realH) {
-      dH = realH / (Math.min(h / H, 1) * 2 * tanV);                 // from apparent height
-      if (pitchDown != null && !botCut) {                           // from where it stands on the floor
-        const below = Math.atan(((y + h) / H - 0.5) * 2 * tanV);
-        const a = pitchDown + below;
-        if (a > 0.03) dG = CAM_H_M / Math.tan(a);
-      }
-    }
-    let d = null, src = '';
-    if (dH != null && dG != null) {
-      const wH = topCut ? 0.3 : 1, wG = 1.5;                        // geometric weighted mean
-      d = Math.exp((wH * Math.log(dH) + wG * Math.log(dG)) / (wH + wG)); src = 'h+g';
-    } else if (dG != null) { d = dG; src = 'g'; }
-    else if (dH != null) { d = dH; src = (topCut || botCut) ? 'h*' : 'h'; }
-    if (d != null && dG == null && h / H > 0.9) d = Math.min(d, 1.0); // fills the frame: close
-    t.dH = dH; t.dG = dG; t.src = src;
-    t.rawDist = d == null ? null : (t.rawDist == null ? d : t.rawDist + 0.4 * (d - t.rawDist));
-    t.camDist = t.rawDist == null ? null : t.rawDist * camScale;
-
-    t.bearing = bearingDeg(x + w / 2, W, H);
-    t.bearL = bearingDeg(x, W, H);
-    t.bearR = bearingDeg(x + w, W, H);
-    placeInPath(t, t.camDist);
-
-    t.hist.push([now, t.camDist]);
-    while (t.hist.length && now - t.hist[0][0] > 2000) t.hist.shift();
-    t.approaching = false;
-    if (CLASSES[t.cls][3] && t.camDist != null && t.hist.length > 3) {
-      const old = t.hist[0];
-      if (now - old[0] > 1000 && old[1] != null && t.camDist < 0.75 * old[1]) t.approaching = true;
-    }
-    if (t.lateral != null) { t.trail.push([t.lateral, t.camDist]); if (t.trail.length > 25) t.trail.shift(); }
-  }
-
-  function placeInPath(t, d) {
-    const rad = Math.PI / 180;
-    if (d != null) {
-      const latL = d * Math.tan((t.bearL - YAW_TOL_DEG) * rad) + CAM_OFFSET_M;
-      const latR = d * Math.tan((t.bearR + YAW_TOL_DEG) * rad) + CAM_OFFSET_M;
-      t.lateral = d * Math.tan(t.bearing * rad) + CAM_OFFSET_M;
-      t.inPath = latR > -CORRIDOR_HALF_M && latL < CORRIDOR_HALF_M;
-    } else {
-      t.lateral = null;
-      t.inPath = Math.abs(t.bearing) < AHEAD_DEG || (t.bearL < 0 && t.bearR > 0);
-    }
-    t.side = t.inPath ? 'în față'
-           : (t.lateral != null ? t.lateral : t.bearing) < 0 ? 'în stânga' : 'în dreapta';
-  }
-
-  function vote(t, cls, score) {
-    for (const k in t.votes) t.votes[k] *= 0.85;
-    t.votes[cls] = (t.votes[cls] || 0) + score;
-    let best = t.cls;
-    for (const k in t.votes) if (t.votes[k] > (t.votes[best] || 0) * 1.2) best = k;   // 20 % margin
-    t.cls = best;
-  }
-
-  function updateTracks(dets, W, H, now) {
-    const pairs = [];
-    dets.forEach((d, i) => tracks.forEach((t, j) => {
-      if (groupOf(t.cls) === groupOf(d.class)) {
-        const v = matchScore(t.box, d.bbox);
-        if (v > 0.05) pairs.push([v, i, j]);
-      }
-    }));
-    pairs.sort((a, b) => b[0] - a[0]);
-    const usedD = new Set(), usedT = new Set();
-    for (const [, i, j] of pairs) {
-      if (usedD.has(i) || usedT.has(j)) continue;
-      usedD.add(i); usedT.add(j);
-      const t = tracks[j], b = dets[i].bbox;
-      t.box = t.box.map((v, k) => v + 0.5 * (b[k] - v));
-      t.hits++; t.misses = 0; t.score = dets[i].score;
-      vote(t, dets[i].class, dets[i].score);
-      measure(t, W, H, now);
-    }
-    tracks.forEach((t, j) => { if (!usedT.has(j)) t.misses++; });
-    tracks = tracks.filter(t => t.misses <= MAX_MISSES);
-    dets.forEach((d, i) => {
-      if (usedD.has(i)) return;
-      const t = { id: nextId++, cls: d.class, votes: { [d.class]: d.score }, box: d.bbox.slice(),
-                  hits: 1, misses: 0, score: d.score, rawDist: null, camDist: null, hist: [],
-                  trail: [], said: null, why: '', fuseN: 0 };
-      measure(t, W, H, now);
-      tracks.push(t);
-    });
-  }
-
-  // ================= Fusion: cane + camera =================
-  function fuseCane(now) {
-    const us = caneMetres(now);
-    let best = null, bestErr = Math.log(FUSE_MAX_RATIO);
-    for (const t of tracks) {
-      t.dist = t.camDist; t.fused = false;
-      if (us == null || !t.inPath || t.camDist == null || t.misses > 0) continue;
-      const err = Math.abs(Math.log(us / t.camDist));
-      if (err < bestErr) { bestErr = err; best = t; }
-    }
-    for (const t of tracks) if (t !== best) t.fuseN = 0;
-    if (best) {
-      best.dist = us; best.fused = true; best.fuseN++;
-      placeInPath(best, us);
-      // The cane is the ruler: after 3 agreeing frames, nudge the camera's distance scale.
-      if (best.fuseN >= 3 && best.rawDist) {
-        const r = Math.min(2, Math.max(0.5, us / best.rawDist));
-        camScale = Math.min(1.6, Math.max(0.6, camScale + 0.03 * (r - camScale)));
-        stats.scaleN++;
-      }
-    }
-  }
-
-  // ================= What to say =================
-  function bucket(d) { if (d == null) return 0; if (d < NEAR_M) return 1; return Math.round(d); }
-
-  function distWords(t) {
-    const d = t.dist;
-    if (d == null) return '';
-    if (t.fused) {
-      if (d < 0.8) return 'foarte aproape';
-      if (d < NEAR_M) return 'la un metru';
-    } else if (d < NEAR_M) return 'aproape';
-    return `la ${Math.round(d)} metri`;
-  }
-
-  function sentence(t) {
-    const name = CLASSES[t.cls][0], dw = distWords(t);
-    if (t.approaching && !(t.dist != null && t.dist < NEAR_M))
-      return dw ? `${name} se apropie, ${dw}, ${t.side}` : `${name} se apropie, ${t.side}`;
-    return dw ? `${name}, ${dw}, ${t.side}` : `${name} ${t.side}`;
-  }
-
-  function relevance(t) {
-    let s = CLASSES[t.cls][2];
-    if (t.inPath) s += 2;
-    if (t.dist != null) s += t.dist < NEAR_M ? 3 : t.dist < 3 ? 1 : 0;
-    if (t.approaching) s += 2;
-    if (t.fused) s += 1;
-    return s;
-  }
-
-  function cares(t) {
-    const rule = CLASSES[t.cls][4], maxM = CLASSES[t.cls][5];
-    const d = t.dist, near = d != null && d < NEAR_M;
-    const inRange = d == null || d <= maxM;
-    if (rule === 'path')   return (t.inPath && inRange) || near;
-    if (rule === 'moving') return (t.inPath && inRange) || near ||
-                                  (t.approaching && d != null && d <= APPROACH_MAX_M);
-    if (rule === 'info')   return inRange;
-    return false;
-  }
-
-  function isUrgent(t) { return t.inPath && t.dist != null && t.dist < NEAR_M; }
-
-  // Decides if this object is spoken now; t.why records the reason (dashboard).
-  function wantsToSpeak(t, now) {
-    const no = why => { t.why = why; return false; };
-    const yes = why => { t.why = why; return true; };
-    if (t.hits < CONFIRM_HITS) return no('not confirmed yet');
-    if (t.misses > 0) return no('lost this frame');
-    if (!cares(t)) return no(t.inPath ? 'too far for THE LIST' : 'not in my way');
-    const pr = CLASSES[t.cls][2], b = bucket(t.dist);
-    if (!t.said) {
-      const m = classMemory[t.cls], info = CLASSES[t.cls][4] === 'info';
-      if (m && now - m.t < (info ? INFO_MEMORY_MS : CLASS_MEMORY_MS) && (m.side === t.side || info) &&
-          !(b && m.bucket && b < m.bucket)) {
-        t.said = { t: m.t, bucket: m.bucket, inPath: t.inPath, approaching: false };
-        return no('same as recently said (flicker)');
-      }
-      return yes('new');
-    }
-    const since = now - t.said.t;
-    if (b === 1 && t.said.bucket !== 1 && (t.inPath || pr > 1)) return yes('became near');
-    if (since < SAME_TRACK_MS) return no('said < 2.5 s ago');
-    if (t.approaching && !t.said.approaching) return yes('started approaching');
-    if (b && t.said.bucket && b <= t.said.bucket - 2) return yes('2+ m closer');
-    if (t.inPath && !t.said.inPath && (pr > 1 || b === 1)) return yes('moved into my path');
-    if (isUrgent(t) && since > NEAR_REPEAT_MS) return yes('still right in front');
-    return no('already said, nothing changed');
-  }
-
-  let lastSpoken = -1e9;
-  let unknown = { nearSince: 0, lastNear: 0, armed: true };
-
-  function speakNext(now) {
-    const candidates = tracks.filter(t => wantsToSpeak(t, now)).sort((a, b) => relevance(b) - relevance(a));
-    const top = candidates[0];
-    const us = caneMetres(now);
-    let unknownText = null;
-    if (us != null && us < UNKNOWN_M) {
-      if (!unknown.nearSince) unknown.nearSince = now;
-      unknown.lastNear = now;
-      const named = tracks.some(t => t.fused || (t.inPath && t.hits >= CONFIRM_HITS && t.dist != null && t.dist < 2.5));
-      if (unknown.armed && !named && now - unknown.nearSince > UNKNOWN_HOLD_MS)
-        unknownText = us < 0.8 ? 'Obstacol foarte aproape' : 'Obstacol, la un metru';
-    } else {
-      unknown.nearSince = 0;
-      if (now - unknown.lastNear > UNKNOWN_REARM_MS) unknown.armed = true;
-    }
-    const urgent = (top && isUrgent(top)) || !!unknownText;
-    if (!urgent && now - lastSpoken < GAP_MS) return;
-    if (top && (!unknownText || isUrgent(top))) {
-      const text = sentence(top);
-      announce(text, isUrgent(top));
-      logEvent('say', `${text}   (#${top.id} ${top.why}, ${top.fused ? 'cane' : top.src} ${top.dist != null ? top.dist.toFixed(2) + ' m' : ''}, ${top.bearing.toFixed(0)}°)`);
-      top.said = { t: now, bucket: bucket(top.dist), inPath: top.inPath, approaching: top.approaching };
-      classMemory[top.cls] = { t: now, bucket: bucket(top.dist), side: top.side };
-      lastSpoken = now; stats.spoken++;
-    } else if (unknownText) {
-      announce(unknownText, true);
-      logEvent('say', `${unknownText}   (cane ${us.toFixed(2)} m, camera sees nothing in the path)`);
-      unknown.armed = false; lastSpoken = now; stats.spoken++;
-    }
-  }
-
-  // ================= Camera overlay =================
-  let lastRawDets = [];
-  function colourOf(t) { return !cares(t) ? '#888' : isUrgent(t) ? '#f33' : t.fused ? '#3f6' : '#ff0'; }
-
-  function drawOverlay(W, H, now) {
-    canvas.width = W; canvas.height = H;
-    ctx.clearRect(0, 0, W, H);
-    ctx.lineWidth = 4; ctx.font = '22px system-ui';
-    ctx.strokeStyle = 'rgba(255,255,255,.35)';
-    ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
-    if (DEBUG) {                         // everything the model returned, before our filters
-      ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.strokeStyle = '#777'; ctx.fillStyle = '#777';
-      ctx.font = '16px system-ui';
-      for (const d of lastRawDets) {
-        ctx.strokeRect(...d.bbox);
-        ctx.fillText(`${d.class} ${(d.score * 100).toFixed(0)}%`, d.bbox[0] + 3, d.bbox[1] + d.bbox[3] - 4);
-      }
-      ctx.setLineDash([]); ctx.lineWidth = 4; ctx.font = '22px system-ui';
-    }
-    for (const t of tracks) {
-      if (t.hits < CONFIRM_HITS) continue;
-      const [x, y, w, h] = t.box, col = colourOf(t);
-      ctx.strokeStyle = col; ctx.fillStyle = col;
-      ctx.strokeRect(x, y, w, h);
-      const d = t.dist == null ? '' : ` ${t.dist.toFixed(1)} m${t.fused ? ' (baston)' : ''}`;
-      ctx.fillText(`${DEBUG ? '#' + t.id + ' ' : ''}${CLASSES[t.cls][0]}${d}`, x + 4, y + 24);
-      const lat = t.lateral == null ? '' : `, ${t.lateral >= 0 ? '+' : ''}${t.lateral.toFixed(1)} m`;
-      ctx.fillText(`${Math.round(t.bearing)}°${lat} ${t.inPath ? 'ÎN CALE' : ''}`, x + 4, y + 50);
-    }
-    if ((USE_CANE || SHARE) && !DEBUG) updateTopBar(now);
-  }
-
-  // ================= Developer dashboard =================
-  function prepCanvas(c) {
-    const dpr = window.devicePixelRatio || 1;
-    const w = c.clientWidth, h = c.height / (c._dpr || 1);
-    c._dpr = dpr;
-    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-    const g = c.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, w, h);
-    g.font = '11px ui-monospace, monospace';
-    return [g, w, h];
-  }
-
-  function drawRadar(now) {
-    const [g, w, h] = prepCanvas($('radar'));
-    const R = 6, sc = Math.min(w / 6.4, (h - 16) / R);
-    const X = lat => w / 2 + lat * sc, Y = d => h - 8 - d * sc;
-    g.strokeStyle = '#333'; g.fillStyle = '#666';
-    for (let r = 1; r <= R; r++) {
-      g.beginPath(); g.arc(X(0), Y(0), r * sc, Math.PI, 2 * Math.PI); g.stroke();
-      g.fillText(`${r} m`, X(0) + 3, Y(r) + 11);
-    }
-    // camera field of view
-    const W = vidW() || 480, H = vidH() || 640, half = hfovRad(W, H) / 2;
-    g.strokeStyle = '#468'; g.beginPath();
-    for (const s of [-1, 1]) { g.moveTo(X(CAM_OFFSET_M), Y(0)); g.lineTo(X(CAM_OFFSET_M + s * R * Math.tan(half)), Y(R)); }
-    g.stroke();
-    // walking corridor
-    g.setLineDash([4, 4]); g.strokeStyle = '#5a5';
-    g.beginPath(); for (const s of [-1, 1]) { g.moveTo(X(s * CORRIDOR_HALF_M), Y(0)); g.lineTo(X(s * CORRIDOR_HALF_M), Y(R)); } g.stroke();
-    g.setLineDash([]);
-    // cane zones and echo
-    const p = dbgHist[dbgHist.length - 1];
-    const ahead = cm => cm == null ? null : (cm * Math.cos((p ? p.beamDown : 5) * Math.PI / 180)) / 100 + CANE_BODY_M;
-    const cw = CORRIDOR_HALF_M;
-    if (p && now - p.t < 1000) {
-      const c = ahead(p.cont), f = ahead(p.far);
-      g.fillStyle = 'rgba(255,60,60,.12)'; g.fillRect(X(-cw), Y(c), 2 * cw * sc, (c - CANE_BODY_M) * sc);
-      g.fillStyle = 'rgba(255,160,0,.10)'; g.fillRect(X(-cw), Y(f), 2 * cw * sc, (f - c) * sc);
-      if (p.sense != null) {                     // v4.5: sensing range (phone only, no vibration)
-        const s = ahead(p.sense);
-        g.fillStyle = 'rgba(80,160,255,.06)'; g.fillRect(X(-cw), Y(s), 2 * cw * sc, (s - f) * sc);
-        g.fillStyle = '#58a'; g.fillText('cane senses, no buzz', X(-cw) + 3, Y(s) + 11);
-      }
-    }
-    const us = caneMetres(now);
-    if (us != null) {
-      g.strokeStyle = p && p.continuous ? '#f33' : '#fa0'; g.lineWidth = 3;
-      g.beginPath(); g.moveTo(X(-cw), Y(us)); g.lineTo(X(cw), Y(us)); g.stroke(); g.lineWidth = 1;
-      g.fillStyle = g.strokeStyle;
-      const spd = p && p.speed != null && p.speed < -20 ? `, closing ${(-p.speed / 100).toFixed(1)} m/s` : '';
-      g.fillText(`cane ${us.toFixed(2)} m${spd}`, X(cw) + 4, Y(us) + 4);
-    }
-    // tracks
-    for (const t of tracks) {
-      if (t.hits < CONFIRM_HITS) continue;
-      const col = colourOf(t);
-      g.strokeStyle = col; g.fillStyle = col;
-      if (t.dist == null) {                      // no distance: a ray at its bearing
-        g.setLineDash([3, 5]); g.beginPath(); g.moveTo(X(CAM_OFFSET_M), Y(0));
-        g.lineTo(X(CAM_OFFSET_M + R * Math.tan(t.bearing * Math.PI / 180)), Y(R)); g.stroke(); g.setLineDash([]);
-        continue;
-      }
-      g.globalAlpha = 0.4; g.beginPath();
-      t.trail.forEach(([lx, d], i) => i ? g.lineTo(X(lx), Y(d)) : g.moveTo(X(lx), Y(d))); g.stroke();
-      g.globalAlpha = 1;
-      const rad = Math.PI / 180, d = t.dist;
-      const l = d * Math.tan(t.bearL * rad) + CAM_OFFSET_M, r = d * Math.tan(t.bearR * rad) + CAM_OFFSET_M;
-      g.fillRect(X(l), Y(d) - 3, Math.max(3, (r - l) * sc), 6);
-      g.fillText(`#${t.id} ${t.cls} ${d.toFixed(1)}`, X(r) + 4, Y(d) + 4);
-    }
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(X(0), Y(0), 5, 0, 2 * Math.PI); g.fill();
-  }
-
-  function drawCanePlot(now) {
-    const [g, w, h] = prepCanvas($('caneplot'));
-    const T = 10000, MAXCM = 450;
-    const X = t => w - (now - t) / T * w, Y = cm => h - 4 - Math.min(cm, MAXCM) / MAXCM * (h - 8);
-    g.strokeStyle = '#333'; g.fillStyle = '#666';
-    for (let cm = 50; cm <= MAXCM; cm += 50) {
-      g.beginPath(); g.moveTo(0, Y(cm)); g.lineTo(w, Y(cm)); g.stroke();
-      if (cm % 100 === 0) g.fillText(cm, 2, Y(cm) - 2);
-    }
-    if (!dbgHist.length) {
-      g.fillStyle = '#aaa';
-      g.fillText(caneConnected ? 'connected, no dashboard stream: flash cane_core v4.2+' : 'cane not connected', 10, 20);
-      // fall back to the plain distance channel
-      g.strokeStyle = '#0cf'; g.beginPath(); let on = false;
-      for (const [t, cm] of caneHist) { if (cm == null) { on = false; continue; } on ? g.lineTo(X(t), Y(cm)) : g.moveTo(X(t), Y(cm)); on = true; }
-      g.stroke();
-      return;
-    }
-    // motor on = red band at the bottom
-    g.fillStyle = 'rgba(255,50,50,.7)';
-    for (let i = 1; i < dbgHist.length; i++) if (dbgHist[i].motor) g.fillRect(X(dbgHist[i - 1].t), h - 8, X(dbgHist[i].t) - X(dbgHist[i - 1].t) + 1, 8);
-    const line = (key, col, dash) => {
-      g.strokeStyle = col; g.setLineDash(dash || []); g.beginPath(); let on = false;
-      for (const p of dbgHist) { const v = p[key]; if (v == null) { on = false; continue; } on ? g.lineTo(X(p.t), Y(v)) : g.moveTo(X(p.t), Y(v)); on = true; }
-      g.stroke(); g.setLineDash([]);
-    };
-    line('cont', '#f44', [4, 3]); line('far', '#fa0', [4, 3]); line('ground', '#a76', [2, 4]); line('sense', '#468', [2, 4]);
-    if (dbgHist.some(q => q.level != null)) {            // rhythm level 0-4 as a step line (v4.4+)
-      g.strokeStyle = '#c6f'; g.beginPath();
-      dbgHist.forEach((q, i) => { const y = h - 12 - (q.level || 0) * 8; i ? g.lineTo(X(q.t), y) : g.moveTo(X(q.t), y); });
-      g.stroke();
-    }
-    g.fillStyle = '#999';
-    for (const p of dbgHist) if (p.raw != null) g.fillRect(X(p.t) - 1, Y(p.raw) - 1, 3, 3);
-    g.lineWidth = 2; line('filt', '#0cf'); g.lineWidth = 1;
-    const p = dbgHist[dbgHist.length - 1];
-    g.fillStyle = '#ddd';
-    const LV = ['off', 'slow', 'medium', 'fast', 'CONTINUOUS'];
-    const sp = p.speed == null ? '' : `  speed ${p.speed} cm/s${p.speed < -20 ? ' (approaching)' : ''}  rhythm ${LV[p.level] ?? p.level}${p.demo ? '  DEMO' : ''}`;
-    const floorTxt = p.groundMode ? 'floor ' + p.ground : p.sense != null ? `senses<${p.sense}` : 'no floor';
-    g.fillText(`raw ${p.raw ?? '—'}  filt ${p.filt ?? '—'}  cont<${p.cont}  buzz<${p.far}  ${floorTxt}  ${p.bench ? 'BENCH' : ''}`, 30, 12);
-    if (sp) { g.fillStyle = '#c6f'; g.fillText(sp.trim(), 30, 38); g.fillStyle = '#ddd'; }
-    g.fillText('grey = raw ping, blue = filtered, red/orange dashed = continuous/buzz limits, purple steps = rhythm, red bar = motor', 30, 25);
-  }
-
-  function drawSide(now) {
-    const [g, w, h] = prepCanvas($('side'));
-    const p = dbgHist[dbgHist.length - 1];
-    if (!p) { g.fillStyle = '#aaa'; g.fillText('needs firmware v4.2+ and the cane connected', 10, 20); return; }
-    const reach = Math.max(p.sense || 0, p.far || 0, 260);
-    const MAXX = reach + 10, MAXY = 220, sc = Math.min((w - 20) / MAXX, (h - 24) / MAXY);
-    const X = cm => 10 + cm * sc, Y = cm => h - 10 - cm * sc;
-    const sh = p.sensorH, bd = p.beamDown * Math.PI / 180, half = 15 * Math.PI / 180;
-    g.strokeStyle = '#555'; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(w, Y(0)); g.stroke();      // floor
-    g.setLineDash([2, 4]); g.strokeStyle = '#444'; g.fillStyle = '#777';                        // body heights
-    for (const [hc, txt] of [[170, 'head'], [100, 'waist']]) {
-      g.beginPath(); g.moveTo(0, Y(hc)); g.lineTo(w, Y(hc)); g.stroke(); g.fillText(txt, w - 36, Y(hc) - 2);
-    }
-    g.setLineDash([]);
-    const tipX = Math.max(0, (p.cont - 10) * Math.cos(bd));
-    g.strokeStyle = '#ddd'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(0), Y(sh)); g.lineTo(X(tipX), Y(0)); g.stroke(); g.lineWidth = 1;
-    // beam wedge, clipped by the floor: faint to the sensing range, stronger in the vibration zone
-    const ray = (a, r) => { let x = r * Math.cos(a), y = sh - r * Math.sin(a); if (y < 0) { const k = sh / (sh - y); x *= k; y = 0; } return [x, y]; };
-    const wedge = (r, fill) => {
-      g.fillStyle = fill; g.beginPath(); g.moveTo(X(0), Y(sh));
-      for (let a = bd - half; a <= bd + half + 1e-6; a += half / 8) { const [x, y] = ray(a, r); g.lineTo(X(x), Y(y)); }
-      g.closePath(); g.fill();
-    };
-    if (p.sense) wedge(p.sense, 'rgba(80,160,255,.07)');
-    wedge(p.far, 'rgba(255,160,0,.16)');
-    // zones along the beam axis
-    const axis = r => ray(bd, r);
-    const [cx, cy] = axis(p.cont); g.fillStyle = '#f44'; g.fillRect(X(cx) - 1, Y(cy) - 6, 2, 12); g.fillText('cont', X(cx) - 10, Y(cy) - 8);
-    const [fx, fy] = axis(p.far); g.fillStyle = '#fa0'; g.fillRect(X(fx) - 1, Y(fy) - 6, 2, 12); g.fillText('buzz', X(fx) - 10, Y(fy) - 8);
-    if (p.raw != null) { const [x, y] = axis(p.raw); g.fillStyle = '#999'; g.beginPath(); g.arc(X(x), Y(y), 3, 0, 7); g.fill(); }
-    if (p.filt != null) {
-      g.strokeStyle = p.continuous ? '#f33' : p.filt < p.far ? '#fa0' : '#58a'; g.lineWidth = 3; g.beginPath();
-      g.arc(X(0), Y(sh), p.filt * sc, bd - half, bd + half); g.stroke(); g.lineWidth = 1;
-    }
-    g.fillStyle = '#ddd';
-    const beamTxt = p.beamDown < 0 ? `${-p.beamDown}° up` : `${p.beamDown}° down`;
-    g.fillText(`sensor ${sh} cm high, beam ${beamTxt}, echo ${p.filt ?? '—'} cm, motor ${p.motor ? (p.continuous ? 'CONTINUOUS' : 'pulse') : 'off'}`, 10, 12);
-  }
-
-  let lastTableDraw = 0;
-  function drawStats(now) {
-    const fps = currentFps();
-    stats.pkts = stats.pkts.filter(t => now - t < 2000);
-    const W = vidW(), H = vidH();
-    const conf = tracks.filter(t => t.hits >= CONFIRM_HITS);
-    $('stats').textContent = [
-      shareStatus(now),
-      `model     ${VIEW ? remote.model || '—' : detector ? detector.name : '—'}   ${running ? 'RUNNING' : 'stopped'}`,
-      `speed     ${stats.inferMs.toFixed(0)} ms/frame, ${fps.toFixed(1)} fps`,
-      `video     ${W || '—'}x${H || '—'}  vfov ${W ? (vfovRad(W, H) * 180 / Math.PI).toFixed(0) : '—'}°  hfov ${W ? (hfovRad(W, H) * 180 / Math.PI).toFixed(0) : '—'}°`,
-      `tilt      ${pitchDown == null ? 'no sensor / landscape (height-only distance)' : (pitchDown * 180 / Math.PI).toFixed(1) + '° down'}  cam height ${CAM_H_M.toFixed(2)} m`,
-      `scale     camera distance x${camScale.toFixed(2)}  (${stats.scaleN} cane corrections)`,
-      `tracks    ${tracks.length} total, ${conf.length} confirmed, ${conf.filter(cares).length} on THE LIST`,
-      `cane      ${caneConnected ? 'connected' : 'not connected'}${caneCfg ? ', firmware v' + (caneCfg.fw / 10).toFixed(1) : ''}, ${(stats.pkts.length / 2).toFixed(0)} pkt/s, sweep min ${caneMetres(now)?.toFixed(2) ?? '—'} m`,
-      `spoken    ${stats.spoken}   voice ${USE_VOICE ? 'on' : 'off'}`
-    ].join('\n');
-    if (now - lastTableDraw < 250) return;
-    lastTableDraw = now;
-    const f = v => v == null ? '—' : v.toFixed(2);
-    const rows = conf.concat(tracks.filter(t => t.hits < CONFIRM_HITS)).map(t => {
-      const votes = Object.entries(t.votes).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${k}:${v.toFixed(1)}`).join(' ');
-      return `<tr style="color:${t.hits >= CONFIRM_HITS ? colourOf(t) : '#666'}"><td>#${t.id}</td><td>${t.cls}</td><td>${votes}</td>
-        <td>${(t.score * 100).toFixed(0)}%</td><td>${t.hits}/${t.misses}</td><td>${f(t.dH)}</td><td>${f(t.dG)}</td>
-        <td>${f(t.dist)} ${t.fused ? 'cane' : t.src}</td><td>${t.bearing.toFixed(0)}°</td><td>${f(t.lateral)}</td>
-        <td>${t.inPath ? 'yes' : ''}</td><td>${cares(t) ? 'yes' : ''}</td><td>${t.approaching ? 'yes' : ''}</td><td>${t.why}</td></tr>`;
-    });
-    $('tracks').innerHTML = '<tr><th>id</th><th>class</th><th>votes</th><th>score</th><th>hit/miss</th><th>d height</th><th>d ground</th><th>dist</th><th>bearing</th><th>side m</th><th>in path</th><th>LIST</th><th>appr.</th><th>decision</th></tr>' + rows.join('');
-  }
-
-  function dashLoop() {
-    const now = Date.now();
-    try { drawRadar(now); drawCanePlot(now); drawSide(now); drawStats(now); updateBanner(now); } catch (e) { console.error(e); }
-    requestAnimationFrame(dashLoop);
-  }
-
-  function buildControls() {
-    const defs = [
-      ['fov', 'vertical FOV°', 0, 90, 1, () => VFOV_DEG, v => VFOV_DEG = v],
-      ['lat', 'path half-width', 0.2, 1.2, 0.05, () => CORRIDOR_HALF_M, v => CORRIDOR_HALF_M = v],
-      ['off', 'camera offset', -0.4, 0.4, 0.01, () => CAM_OFFSET_M, v => CAM_OFFSET_M = v],
-      ['h', 'camera height', 0.5, 1.6, 0.01, () => CAM_H_M, v => CAM_H_M = v],
-      ['bias', 'score bias', -0.2, 0.3, 0.01, () => SCORE_BIAS, v => SCORE_BIAS = v],
-      ['scale', 'distance scale', 0.6, 1.6, 0.01, () => camScale, v => camScale = v],
-    ];
-    const box = $('controls');
-    for (const [key, name, mn, mx, st, get, set] of defs) {
-      const row = document.createElement('label'); row.className = 'ctl';
-      row.innerHTML = `<span>${name}</span><input type="range" min="${mn}" max="${mx}" step="${st}"><span></span>`;
-      const inp = row.querySelector('input'), out = row.querySelector('span:last-child');
-      inp.value = get(); out.textContent = key === 'fov' && !get() ? 'auto' : (+get()).toFixed(2);
-      inp.addEventListener('input', () => { set(+inp.value); out.textContent = key === 'fov' && !+inp.value ? 'auto' : (+inp.value).toFixed(2); updateUrl(); });
-      // dashboard: the value goes to the phone when the slider is released (the phone applies and saves it)
-      if (VIEW) inp.addEventListener('change', () => sendCmd('cam', { set: { [key]: +inp.value } }));
-      row.dataset.key = key; row._get = get; box.appendChild(row);
-    }
-    function updateUrl() {
-      const p = new URLSearchParams();
-      if (VFOV_DEG) p.set('fov', VFOV_DEG);
-      p.set('lat', CORRIDOR_HALF_M); p.set('off', CAM_OFFSET_M); p.set('h', CAM_H_M);
-      if (SCORE_BIAS) p.set('bias', SCORE_BIAS);
-      p.set('scale', camScale.toFixed(2)); if (MODEL !== 'lite0') p.set('model', MODEL);
-      $('urlOut').textContent = 'User-mode URL with these settings: ' + location.origin + location.pathname + '?' + p.toString() + '&baston=1';
-    }
-    updateUrl();
-    setInterval(() => {   // keep the sliders in step with the phone (cane-taught scale, dashboard changes)
-      for (const r of box.querySelectorAll('.ctl')) {
-        const inp = r.querySelector('input');
-        if (document.activeElement === inp) continue;
-        const v = r._get();
-        inp.value = v; r.querySelector('span:last-child').textContent = r.dataset.key === 'fov' && !v ? 'auto' : (+v).toFixed(2);
-      }
-      updateUrl();
-    }, 1000);
-  }
-
-  // ---- cane vibration settings panel (v4.5) ----
-  const CFG_DEFS = [   // key, label, min, max, step
-    ['vibFar', 'vibrate up to (cm)', 60, 400, 10],
-    ['cont', 'continuous below (cm, 0=tip)', 0, 200, 5],
-    ['pulse', 'buzz length (ms)', 60, 600, 10],
-    ['g0', 'gap slow (ms)', 60, 2000, 10],
-    ['g1', 'gap medium (ms)', 60, 2000, 10],
-    ['g2', 'gap fast (ms)', 60, 2000, 10],
-    ['hold', 'hold after lost (ms)', 100, 2000, 50],
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  if (saved === 'en' || saved === 'ro') setLang(saved);
+  btn.addEventListener('click', () => setLang(root.lang === 'ro' ? 'en' : 'ro'));
+  const PULSE = 220, WIN = 2400;
+  const rows = [
+    { ro: 'Aproape 2 m', en: 'About 2 m', gap: 650 },
+    { ro: 'Mai aproape', en: 'Closer', gap: 330 },
+    { ro: 'Foarte aproape', en: 'Very close', gap: 120 },
+    { ro: 'La vârful bastonului', en: 'At the cane tip', gap: 0 }
   ];
-  const cfgInputs = {};
-  function buildCaneCfg() {
-    const box = $('caneCfgCtl');
-    for (const [k, name, mn, mx, st] of CFG_DEFS) {
-      const row = document.createElement('label'); row.className = 'ctl';
-      row.innerHTML = `<span>${name}</span><input type="range" min="${mn}" max="${mx}" step="${st}"><span>—</span>`;
-      const inp = row.querySelector('input'), out = row.querySelector('span:last-child');
-      inp.addEventListener('input', () => { out.textContent = k === 'cont' && !+inp.value ? 'auto' : inp.value; });
-      cfgInputs[k] = { inp, out }; box.appendChild(row);
+  const segs = gap => {
+    if (!gap) return '<i class="on" style="width:100%"></i>';
+    let t = 0, out = '';
+    while (t < WIN) {
+      const on = Math.min(PULSE, WIN - t);
+      out += `<i class="on" style="width:${on / WIN * 100}%"></i>`;
+      t += on;
+      const off = Math.min(gap, WIN - t);
+      if (off > 0) out += `<i style="width:${off / WIN * 100}%"></i>`;
+      t += off;
     }
-    const bar = document.createElement('div'); bar.className = 'btnrow';
-    bar.innerHTML = '<button type="button" id="bCfgSend">Send to cane</button>' +
-                    '<button type="button" id="bDemo">Feel the rhythms</button>' +
-                    '<button type="button" id="bCfgReset">Factory settings</button>' +
-                    (VIEW ? '<button type="button" id="bReconnect">Reconnect cane</button>' : '');
-    box.appendChild(bar);
-    // On the dashboard (?view=) every button goes to the phone, which passes it to the cane over Bluetooth.
-    $('bCfgSend').addEventListener('click', () => {
-      const v = k => +cfgInputs[k].inp.value;
-      const s = { vibFar: v('vibFar'), cont: v('cont'), pulse: v('pulse'), gaps: [v('g0'), v('g1'), v('g2')], hold: v('hold') };
-      const err = checkCfg(s);
-      if (err) { logEvent('error', err); return; }
-      if (VIEW) sendCmd('cane-cfg', { cfg: s });
-      else writeCfgBytes(cfgBytes(s), `settings sent: vibrate to ${s.vibFar} cm, continuous ${s.cont || 'auto'}, buzz ${s.pulse} ms, gaps ${s.gaps.join('/')} ms, hold ${s.hold} ms`);
-    });
-    $('bDemo').addEventListener('click', () => VIEW ? sendCmd('cane-demo') : writeCfgBytes([1], 'rhythm demo: slow, medium, fast, continuous (2 s each)'));
-    $('bCfgReset').addEventListener('click', () => VIEW ? sendCmd('cane-factory') : writeCfgBytes([2], 'factory settings restored'));
-    if (VIEW) $('bReconnect').addEventListener('click', () => sendCmd('cane-reconnect'));
-    showCfg();
-  }
-  function showCfg() {
-    const c = caneCfg;
-    $('caneCfgInfo').textContent = !c
-      ? (VIEW ? 'Cane settings not received: phone not live, cane not connected on the phone, or firmware older than v4.5.'
-              : 'Connect the cane (firmware v4.5+) to read and change its settings.')
-      : `firmware v${(c.fw / 10).toFixed(1)}${c.bench ? ' BENCH' : ''}: buzz up to ${c.vibFar} cm, continuous below ${c.cont || c.tip + ' (tip)'} cm, ` +
-        `buzz ${c.pulse} ms, gaps ${c.gaps.join('/')} ms, hold ${c.hold} ms, senses to ${c.sense} cm`;
-    if (!c) return;
-    const set = (k, v) => { if (cfgInputs[k]) { cfgInputs[k].inp.value = v; cfgInputs[k].out.textContent = k === 'cont' && !v ? 'auto' : v; } };
-    set('vibFar', c.vibFar); set('cont', c.cont); set('pulse', c.pulse);
-    set('g0', c.gaps[0]); set('g1', c.gaps[1]); set('g2', c.gaps[2]); set('hold', c.hold);
-  }
-
-  function exportLog() {
-    const data = {
-      exported: new Date().toISOString(), model: detector && detector.name,
-      settings: { VFOV_DEG, CORRIDOR_HALF_M, CAM_OFFSET_M, CAM_H_M, SCORE_BIAS, camScale }, caneSettings: caneCfg,
-      events, caneAheadCm: caneLog, caneDashboard: dbgHist,
-      tracks: tracks.map(t => ({ id: t.id, cls: t.cls, votes: t.votes, dist: t.dist, src: t.fused ? 'cane' : t.src,
-                                 bearing: t.bearing, lateral: t.lateral, inPath: t.inPath, why: t.why }))
-    };
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
-    a.download = `baston-log-${Date.now()}.json`;
-    a.click();
-  }
-
-  // ================= Sharing the dashboard to other screens =================
-  // Phone: ?share=CODE. Laptop/tablet: ?view=CODE. Only numbers and boxes travel, never images.
-  // MQTT over secure WebSockets through several free public brokers AT THE SAME TIME (duplicates are
-  // dropped). v4.6: two of them on port 443, the normal HTTPS port, because venue / university Wi-Fi
-  // often blocks the 8884 / 8084 ports the other two use.
-  // Topics: CODE/state (phone -> screens, only while a screen is watching), CODE/hello (screens ->
-  // phone, every 4 s), CODE/cmd (screens -> phone: tuning commands, v4.6).
-  function hostOf(url) { try { return new URL(url).host; } catch (e) { return url; } }
-  const MQTT_URL = params.get('mqttjs') || 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
-  const BROKERS = params.get('broker') ? params.get('broker').split(',').map(url => ({ url, name: hostOf(url) }))
-    : [
-        { url: 'wss://mqtt.eclipseprojects.io:443/mqtt', name: 'eclipse:443' },
-        { url: 'wss://public.cloud.shiftr.io', name: 'shiftr:443', username: 'public', password: 'public' },
-        { url: 'wss://broker.hivemq.com:8884/mqtt', name: 'hivemq:8884' },
-        { url: 'wss://broker.emqx.io:8084/mqtt', name: 'emqx:8084' },
-      ];
-  const topicOf = code => `actseed/baston05/${code.toLowerCase().replace(/[^a-z0-9-]/g, '')}`;
-  const SEND_MS = 200;                       // 5 messages per second
-  const round3 = (k, v) => typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v;
-  const vidW = () => VIEW ? remote.W : video.videoWidth;
-  const vidH = () => VIEW ? remote.H : video.videoHeight;
-  function currentFps() {
-    if (VIEW) return remote.fps || 0;
-    const f = stats.frameTimes;
-    return f.length > 1 ? 1000 * (f.length - 1) / (f[f.length - 1] - f[0]) : 0;
-  }
-  const clients = [];                        // per broker: { b, c (MQTT client), err, lastHello }
-  const brokersUp = () => clients.filter(x => x.c.connected).length;
-  let mqttLoadFailed = false, shareStartedAt = 0;
-  const myViewerId = `v-${Math.random().toString(16).slice(2, 10)}`;
-
-  function openBrokers(onConnect, onMessage) {
-    shareStartedAt = Date.now();
-    loadScript(MQTT_URL).then(() => {
-      for (const b of BROKERS) {
-        const x = { b, c: null, err: 'connecting', lastHello: 0, wasUp: false };
-        x.c = mqtt.connect(b.url, {
-          clientId: `baston05-${VIEW ? 'view' : 'phone'}-${Math.random().toString(16).slice(2, 10)}`,
-          clean: true, keepalive: 20, reconnectPeriod: 3000, connectTimeout: 8000,
-          ...(b.username ? { username: b.username, password: b.password } : {})
-        });
-        x.c.on('connect', () => { x.err = ''; x.wasUp = true; logEvent('share', `online via ${b.name}`); onConnect(x); });
-        x.c.on('close', () => {
-          if (!x.wasUp) { if (x.err === 'connecting') x.err = 'unreachable'; }
-          else if (!x.err) { x.err = 'retrying'; logEvent('share', `lost ${b.name}, retrying…`); }
-        });
-        x.c.on('error', e => { x.err = String((e && e.message) || e).slice(0, 50); });
-        x.c.on('message', (t, buf) => onMessage(x, t, buf));
-        clients.push(x);
-      }
-    }).catch(() => { mqttLoadFailed = true; logEvent('error', 'MQTT library could not be loaded (no internet?)'); });
-  }
-  function brokerList() {
-    if (mqttLoadFailed) return 'MQTT library not loaded (no internet)';
-    if (!clients.length) return 'starting…';
-    return clients.map(x => `${x.b.name} ${x.c.connected ? 'OK' : '✗' + (x.err ? ' ' + x.err : '')}`).join(' · ');
-  }
-
-  // ---- phone side ----
-  const viewersSeen = {};                    // viewer id -> last hello
-  const recentCmds = new Map();              // command id -> time (each command arrives once per broker)
-  let lastSentT = 0, snapshotDue = false;
-  const viewerCount = () => Object.values(viewersSeen).filter(t => Date.now() - t < 12000).length;
-  function startShare() {
-    if (!SHARE) return;
-    const T = topicOf(SHARE);
-    openBrokers(x => { x.c.subscribe(`${T}/hello`); x.c.subscribe(`${T}/cmd`, { qos: 1 }); }, (x, topic, buf) => {
-      if (topic.endsWith('/hello')) {
-        const id = buf.toString();
-        x.lastHello = Date.now();
-        if (!viewersSeen[id] || Date.now() - viewersSeen[id] > 12000) {
-          snapshotDue = true;
-          logEvent('share', `screen connected (${viewerCount() + 1} watching)`);
-        }
-        viewersSeen[id] = Date.now();
-      } else if (topic.endsWith('/cmd')) {
-        let m;
-        try { m = JSON.parse(buf.toString()); } catch (e) { return; }
-        if (!m || !m.id || recentCmds.has(m.id)) return;
-        recentCmds.set(m.id, Date.now());
-        for (const [k, t] of recentCmds) if (Date.now() - t > 60000) recentCmds.delete(k);
-        handleCmd(m);
-      }
-    });
-    setInterval(() => {
-      if (!viewerCount()) return;                          // nobody watching: send nothing
-      // only on the brokers a screen is actually reachable through (saves the phone's data)
-      const targets = clients.filter(x => x.c.connected && Date.now() - x.lastHello < 12000);
-      if (!targets.length) return;
-      const m = stateMsg(snapshotDue ? Date.now() - 3000 : lastSentT, snapshotDue ? 40 : 200);
-      snapshotDue = false;
-      lastSentT = m.now;
-      const body = JSON.stringify(m, round3);
-      for (const x of targets) x.c.publish(`${T}/state`, body, { qos: 0 });
-    }, SEND_MS);
-  }
-
-  // Commands from the dashboard (v4.6). Every result is logged, and the log travels back to the screens.
-  const CAM_KEYS = { fov: v => VFOV_DEG = v, lat: v => CORRIDOR_HALF_M = v, off: v => CAM_OFFSET_M = v,
-                     h: v => CAM_H_M = v, bias: v => SCORE_BIAS = v, scale: v => camScale = v };
-  const CAM_LIMITS = { fov: [0, 90], lat: [0.2, 1.2], off: [-0.4, 0.4], h: [0.5, 1.6], bias: [-0.2, 0.3], scale: [0.6, 1.6] };
-  async function handleCmd(m) {
-    if (m.kind === 'cane-cfg') {
-      const s = m.cfg, err = s ? checkCfg(s) : 'empty';
-      if (err) { logEvent('error', `cane settings from screen refused: ${err}`); return; }
-      await writeCfgBytes(cfgBytes(s), `from screen: cane settings — buzz up to ${s.vibFar} cm, continuous ${s.cont || 'auto'}, buzz ${s.pulse} ms, gaps ${s.gaps.join('/')} ms, hold ${s.hold} ms`);
-    } else if (m.kind === 'cane-demo') {
-      await writeCfgBytes([1], 'from screen: rhythm demo (slow, medium, fast, continuous)');
-    } else if (m.kind === 'cane-factory') {
-      await writeCfgBytes([2], 'from screen: cane factory settings');
-    } else if (m.kind === 'cane-reconnect') {
-      if (caneConnected) logEvent('remote', 'cane already connected');
-      else if (caneDevice) { logEvent('remote', 'from screen: reconnecting the cane'); retryCane(); }
-      else logEvent('error', 'the cane was never connected on this phone: start detection on the phone first');
-    } else if (m.kind === 'cam') {
-      const applied = [];
-      for (const k in (m.set || {})) {
-        if (!CAM_KEYS[k] || typeof m.set[k] !== 'number') continue;
-        const [a, b] = CAM_LIMITS[k], v = Math.min(b, Math.max(a, m.set[k]));
-        CAM_KEYS[k](v); saved[k] = v; applied.push(`${k}=${v}`);
-      }
-      try { localStorage.setItem('baston.cam', JSON.stringify(saved)); } catch (e) {}
-      logEvent('remote', `from screen: camera ${applied.join(' ') || '(nothing valid)'}`);
-    } else if (m.kind === 'voice') {
-      USE_VOICE = !!m.on;
-      if (DEBUG) $('bVoice').textContent = `Voice: ${USE_VOICE ? 'on' : 'off'}`;
-      logEvent('remote', `from screen: phone voice ${USE_VOICE ? 'on' : 'off'}`);
-    }
-  }
-
-  function updateTopBar(now) {          // user mode: small status line for sighted helpers
-    const parts = [];
-    if (USE_CANE) {
-      const us = caneMetres(now);
-      parts.push(!caneConnected ? 'Baston: neconectat' : us == null ? 'Baston: liber' : `Baston: ${Math.round(us * 100)} cm`);
-    }
-    if (SHARE) {
-      const up = brokersUp();
-      parts.push(up ? `Ecrane: ${viewerCount()} · servere ${up}/${BROKERS.length}`
-                    : Date.now() - shareStartedAt < 15000 ? 'Partajare: se conectează…' : 'Partajare: niciun server (rețea blocată?)');
-    }
-    caneLabel.textContent = parts.join('   ·   ');
-  }
-  if (SHARE && !DEBUG) setInterval(() => updateTopBar(Date.now()), 1000);
-  const slim = t => ({ id: t.id, cls: t.cls, votes: t.votes, box: t.box, hits: t.hits, misses: t.misses, score: t.score,
-                       dH: t.dH, dG: t.dG, src: t.src, dist: t.dist, camDist: t.camDist, fused: t.fused,
-                       bearing: t.bearing, bearL: t.bearL, bearR: t.bearR, lateral: t.lateral, inPath: t.inPath,
-                       side: t.side, approaching: t.approaching, why: t.why, trail: t.trail });
-  function stateMsg(since, maxEv = 200) {
-    return {
-      v: 3, now: Date.now(), tracks: tracks.map(slim), raw: lastRawDets,
-      W: video.videoWidth || 0, H: video.videoHeight || 0, running, caneConnected,
-      model: detector ? detector.name : '', inferMs: stats.inferMs, fps: currentFps(), spoken: stats.spoken,
-      scaleN: stats.scaleN, pitchDown, camScale, caneCfg, voice: USE_VOICE, brokers: brokerList(),
-      set: { VFOV_DEG, CORRIDOR_HALF_M, CAM_OFFSET_M, CAM_H_M, SCORE_BIAS },
-      dbg: dbgHist.filter(q => q.t > since), cane: caneHist.filter(c => c[0] > since),
-      ev: events.filter(e => e.t > since && e.type !== 'share').slice(-maxEv)
-    };
-  }
-
-  // ---- viewer side ----
-  const remote = { W: 480, H: 640, fps: 0, model: '', last: 0, lastNow: 0, connected: false, dbgT: 0, caneT: 0, evT: 0,
-                   cfgJson: '', brokers: '' };
-  function applyState(m) {
-    if (Date.now() - remote.last > 3000)                // silence: a (new) phone may have a different clock
-      Object.assign(remote, { lastNow: 0, dbgT: 0, caneT: 0, evT: 0 });
-    if (m.now <= remote.lastNow) return;              // same message via another broker / out of order
-    remote.lastNow = m.now;
-    const off = Date.now() - m.now;                     // phone clock -> this screen's clock
-    remote.last = Date.now(); remote.connected = true;
-    tracks = m.tracks || []; lastRawDets = m.raw || [];
-    remote.W = m.W || 480; remote.H = m.H || 640; remote.fps = m.fps; remote.model = m.model;
-    running = m.running; caneConnected = m.caneConnected;
-    stats.inferMs = m.inferMs; stats.spoken = m.spoken; stats.scaleN = m.scaleN;
-    pitchDown = m.pitchDown; camScale = m.camScale;
-    remote.brokers = m.brokers || '';
-    if (typeof m.voice === 'boolean') { USE_VOICE = m.voice; $('bVoice').textContent = `Phone voice: ${USE_VOICE ? 'on' : 'off'}`; }
-    const cj = JSON.stringify(m.caneCfg || null);       // cane settings: refresh the panel only when they change
-    if (cj !== remote.cfgJson) { remote.cfgJson = cj; caneCfg = m.caneCfg || null; showCfg(); }
-    ({ VFOV_DEG, CORRIDOR_HALF_M, CAM_OFFSET_M, CAM_H_M, SCORE_BIAS } = m.set);
-    for (const q of m.dbg || []) {
-      if (q.t <= remote.dbgT) continue;
-      remote.dbgT = q.t;
-      const p = { ...q, t: q.t + off };
-      dbgHist.push(p); stats.pkts.push(p.t);
-    }
-    while (dbgHist.length && Date.now() - dbgHist[0].t > 12000) dbgHist.shift();
-    for (const [t, cm] of m.cane || []) {
-      if (t <= remote.caneT) continue;
-      remote.caneT = t; pushCane(t + off, cm);
-    }
-    for (const e of m.ev || []) {
-      if (e.t <= remote.evT) continue;
-      remote.evT = e.t;
-      const le = { ...e, t: e.t + off };
-      events.push(le); addLogLine(le);
-    }
-    drawOverlay(remote.W, remote.H, Date.now());
-  }
-  function connectViewer() {
-    const T = topicOf(VIEW);
-    openBrokers(x => { x.c.subscribe(`${T}/state`); x.c.publish(`${T}/hello`, myViewerId); }, (x, t, buf) => {
-      try { applyState(JSON.parse(buf.toString())); } catch (e) { console.warn(e); }
-    });
-    setInterval(() => { for (const x of clients) if (x.c.connected) x.c.publish(`${T}/hello`, myViewerId); }, 4000);
-    setInterval(() => {
-      if (remote.connected && Date.now() - remote.last > 5000) {
-        remote.connected = false;
-        logEvent('share', 'no data from the phone for 5 s (phone off, screen locked or no internet?)');
-      }
-    }, 1000);
-  }
-  // Dashboard -> phone. Sent on every connected broker; the phone runs each command once.
-  function sendCmd(kind, extra) {
-    const up = clients.filter(x => x.c.connected);
-    if (!up.length) { logEvent('error', `not sent (${kind}): this screen has no server connection`); return; }
-    if (!remote.connected) logEvent('error', `phone not live: "${kind}" may not arrive`);
-    const m = { id: `${myViewerId}-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`, kind, ...(extra || {}) };
-    const body = JSON.stringify(m);
-    for (const x of up) x.c.publish(`${topicOf(VIEW)}/cmd`, body, { qos: 1 });
-    logEvent('remote', `sent to phone: ${kind}${extra ? ' ' + JSON.stringify(extra.set || extra.cfg || extra) : ''}`);
-  }
-  function shareStatus(now) {
-    if (VIEW) {
-      const age = remote.last ? ((now - remote.last) / 1000).toFixed(1) + ' s ago' : 'never';
-      const live = remote.connected && now - remote.last < 2000;
-      return `viewer    phone "${VIEW}": ${live ? 'LIVE' : 'waiting'}, last data ${age}, servers ${brokersUp()}/${BROKERS.length}`;
-    }
-    if (SHARE) return `sharing   "${SHARE}": servers ${brokersUp()}/${BROKERS.length}, ${viewerCount()} screen(s) watching`;
-    return 'sharing   off (add &share=CODE)';
-  }
-  // Big coloured line at the top of the dashboard: is this screen linked to the phone, and if not, why.
-  function updateBanner(now) {
-    const el = $('linkBanner');
-    if (VIEW) {
-      const live = remote.connected && now - remote.last < 2000;
-      el.className = live ? 'ok' : 'bad';
-      el.textContent = live
-        ? `LIVE — phone "${VIEW}" connected. This screen: ${brokerList()}. Phone: ${remote.brokers}`
-        : !brokersUp()
-          ? (Date.now() - shareStartedAt < 15000 ? `Connecting to the servers… (${brokerList()})`
-             : `This screen reaches no server: ${brokerList()}. Network blocks them — put this screen on the phone's hotspot.`)
-          : `Servers OK (${brokerList()}) but no data from the phone "${VIEW}". On the phone open …/?baston=1&share=${VIEW}, ` +
-            `keep its screen on and Chrome in front. Same code on both? Phone has internet?`;
-    } else if (SHARE) {
-      const n = viewerCount();
-      el.className = brokersUp() && n ? 'ok' : 'bad';
-      el.textContent = `Sharing "${SHARE}": ${n} screen(s) watching. Servers: ${brokerList()}`;
-    } else {
-      el.style.display = 'none';
-    }
-  }
-
-  // ================= Main loop =================
-  async function loop() {
-    if (!running) return;
-    try {
-      const W = video.videoWidth, H = video.videoHeight;
-      if (W && H) {
-        const t0 = performance.now();
-        const raw = await detector.detect();
-        stats.inferMs += 0.2 * ((performance.now() - t0) - stats.inferMs);
-        const now = Date.now();
-        stats.frameTimes.push(now); if (stats.frameTimes.length > 20) stats.frameTimes.shift();
-        lastRawDets = raw;
-        const dets = raw.filter(d => CLASSES[d.class] && d.score >= CLASSES[d.class][6] + SCORE_BIAS);
-        updateTracks(dets, W, H, now);
-        fuseCane(now);
-        drawOverlay(W, H, now);
-        speakNext(now);
-      }
-    } catch (e) { console.error(e); logEvent('error', String(e)); }
-    setTimeout(loop, detector.fast ? LOOP_MS_FAST : LOOP_MS_SLOW);
-  }
-
-  async function start() {
-    if (USE_CANE && !DEBUG) await connectCane();      // Bluetooth picker needs the tap: first
-    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
-      try { await DeviceOrientationEvent.requestPermission(); } catch (e) {}   // iPhone only
-    }
-    setLabel('Se pornește camera…');
-    announce('Se pornește camera');
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
-    } catch (e) {
-      setLabel('Camera nu a putut fi pornită. Atinge pentru a încerca din nou.');
-      announce('Camera nu a putut fi pornită');
-      logEvent('error', `camera: ${e}`);
-      return;
-    }
-    video.srcObject = stream;
-    await video.play();
-    if (!detector) {
-      setLabel('Se încarcă modelul…');
-      announce('Se încarcă modelul');
-      detector = await loadDetector();
-      logEvent('model', `using ${detector.name}`);
-    }
-    tracks = [];
-    running = true;
-    keepAwake();
-    const caneTxt = !USE_CANE ? '' : caneConnected ? ', baston conectat' : ', fără baston';
-    setLabel('Detectare pornită. Pentru oprire, ține degetul pe ecran 2 secunde.');
-    announce(`Detectare pornită${caneTxt}. Pentru oprire, ține degetul pe ecran 2 secunde.`);
-    loop();
-  }
-
-  function stop() {
-    running = false;
-    if (stream) stream.getTracks().forEach(t => t.stop());
-    stream = null;
-    if (wakeLock) { wakeLock.release(); wakeLock = null; }
-    if (!DEBUG && caneDevice && caneDevice.gatt.connected) caneDevice.gatt.disconnect();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    caneLabel.textContent = '';
-    setLabel('Detectare oprită. Atinge pentru a porni.');
-    announce('Detectare oprită');
-  }
-
-  let busy = false;
-  async function toggle() {
-    if (busy) return;
-    busy = true;
-    try { running ? stop() : await start(); } finally { busy = false; }
-  }
-
-  // ================= Touch on the phone (v4.6) =================
-  // Blind users touch the screen by accident all the time. So:
-  //   not running: one tap (TalkBack: double-tap) starts - starting by accident is harmless
-  //   running:     taps do nothing; STOP = hold a finger on the screen 2 s (tick at 1 s, double buzz
-  //                when it stops), or 3 taps / TalkBack double-taps within 3 s (warned after the 2nd)
-  const HOLD_STOP_MS = 2000, TAP_WINDOW_MS = 3000;
-  const holdBar = $('hold');
-  let holdTimer = null, tickTimer = null, holdAnim = 0, holdT0 = 0, suppressClick = false, taps = [];
-  const buzzPhone = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
-  function cancelHold() {
-    clearTimeout(holdTimer); clearTimeout(tickTimer); cancelAnimationFrame(holdAnim);
-    holdTimer = tickTimer = null; holdBar.style.width = '0';
-  }
-  function holdFrame() {
-    holdBar.style.width = `${Math.min(100, (performance.now() - holdT0) / HOLD_STOP_MS * 100)}%`;
-    if (holdTimer) holdAnim = requestAnimationFrame(holdFrame);
-  }
-  btn.addEventListener('pointerdown', () => {
-    if (!running || busy) return;
-    cancelHold();
-    holdT0 = performance.now();
-    tickTimer = setTimeout(() => buzzPhone(40), HOLD_STOP_MS / 2);
-    holdTimer = setTimeout(() => {
-      cancelHold();
-      suppressClick = true; setTimeout(() => { suppressClick = false; }, 1500);   // the release is not a "start"
-      buzzPhone([120, 80, 120]);
-      taps = [];
-      stop();
-    }, HOLD_STOP_MS);
-    holdAnim = requestAnimationFrame(holdFrame);
-  });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(ev, cancelHold);
-  btn.addEventListener('contextmenu', e => e.preventDefault());
-  btn.addEventListener('click', () => {
-    if (suppressClick) { suppressClick = false; return; }
-    if (!running) { taps = []; toggle(); return; }
-    const now = Date.now();
-    taps = taps.filter(t => now - t < TAP_WINDOW_MS);
-    taps.push(now);
-    if (taps.length === 2) announce('Încă o atingere pentru oprire');
-    if (taps.length >= 3) { taps = []; stop(); }
-  });
-
-  if (VIEW) {
-    // The dashboard: watches the phone and sends all tuning to it. It cannot start the phone's camera.
-    document.title = `Baston – dashboard (${VIEW})`;
-    for (const id of ['bStart', 'bCane']) $(id).style.display = 'none';
-    $('view').previousElementSibling.textContent = 'Phone camera: detections only. No video leaves the phone (privacy rule).';
-  }
-  if (DEBUG) {
-    document.body.classList.add('debug');
-    $('view').append(video, canvas);
-    $('bStart').addEventListener('click', toggle);
-    $('bCane').addEventListener('click', connectCane);
-    const bv = $('bVoice');
-    bv.textContent = `${VIEW ? 'Phone voice' : 'Voice'}: ${USE_VOICE ? 'on' : 'off'}`;
-    bv.addEventListener('click', () => {
-      if (VIEW) { sendCmd('voice', { on: !USE_VOICE }); return; }   // the phone confirms in its next update
-      USE_VOICE = !USE_VOICE; bv.textContent = `Voice: ${USE_VOICE ? 'on' : 'off'}`;
-    });
-    $('bExport').addEventListener('click', exportLog);
-    buildControls(); buildCaneCfg();
-    requestAnimationFrame(dashLoop);
-    logEvent('info', VIEW ? `dashboard: waiting for the phone sharing "${VIEW}"`
-                          : 'debug mode. Start camera, connect cane (Android/desktop Chrome), walk.');
-  }
-  if (VIEW) connectViewer();
-  if (SHARE) startShare();
-  setLabel('Pornește detectarea');
-  </script>
+    return out;
+  };
+  document.getElementById('rhythms').innerHTML = rows.map(r =>
+    `<div class="row"><b><span lang="ro">${r.ro}</span><span lang="en">${r.en}</span></b><div class="track">${segs(r.gap)}</div></div>`
+  ).join('');
+}
+</script>
 </body>
 </html>

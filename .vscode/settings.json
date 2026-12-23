@@ -1,0 +1,16 @@
+{
+  "editor.wordWrap": "on",
+  "editor.formatOnSave": false,
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.exclude": { "node_modules": true },
+  "search.exclude": { "checks": true, "node_modules": true },
+  "cSpell.language": "en,ro",
+  "cSpell.enableFiletypes": ["html", "markdown"],
+  "cSpell.words": [
+    "UTCN", "Mecatronică", "Hyperlegible", "TalkBack", "NVDA", "ESP32", "HY-SRF05",
+    "eAccesibil", "WeWALK", "Puica", "Lera", "Valeanu", "Mandra", "Founders", "lumen"
+  ],
+  "livePreview.defaultPreviewPath": "/index.html"
+}
