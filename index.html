@@ -13,328 +13,521 @@
   if (installed || appKeys.some(function (k) { return p.has(k); })) location.replace('app/' + location.search + location.hash);
 })();
 </script>
-<title>Baston inteligent</title>
-<meta name="description" content="Modul atașabil pe bastonul alb care avertizează prin vibrații obstacolele de la nivelul pieptului și capului. Proiect al studenților de la Mecatronică, UTCN Cluj-Napoca.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<title>PathSense · modul pentru bastonul alb</title>
+<meta name="description" content="PathSense este un modul care se prinde pe bastonul alb și avertizează prin vibrații obstacolele de la talie până la cap. Proiect al studenților de la Mecatronică, UTCN Cluj-Napoca.">
+<meta name="theme-color" content="#12303a">
+<script>
+/* Before anything is drawn. Language: ?lang= in the link, then the visitor's last choice, then Romanian.
+   Colours: dark, unless the visitor chose the light background. */
+(function () {
+  var d = document.documentElement, l = new URLSearchParams(location.search).get('lang'), t = null;
+  try { if (l !== 'en' && l !== 'ro') l = localStorage.getItem('lang'); t = localStorage.getItem('theme'); } catch (e) {}
+  d.lang = l === 'en' ? 'en' : 'ro';
+  if (t === 'light') d.dataset.theme = 'light';
+  d.classList.add('js');
+})();
+</script>
+<link rel="alternate" hreflang="ro" href="https://mario-mandra.github.io/pathsense/">
+<link rel="alternate" hreflang="en" href="https://mario-mandra.github.io/pathsense/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://mario-mandra.github.io/pathsense/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<!-- Link previews don't run scripts, so these are in both languages. No og:url: it would drop ?lang=en. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="PathSense · modul pentru bastonul alb · white cane module">
+<meta property="og:description" content="Un modul pentru bastonul alb, care avertizează prin vibrații obstacolele de la talie până la cap. · A white cane add-on that vibrates to warn of obstacles from waist to head height.">
+<meta property="og:image" content="https://mario-mandra.github.io/pathsense/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Desen: o persoană merge cu bastonul alb, iar modulul detectează o creangă joasă. · Drawing: a person walks with a white cane and the module detects a low branch.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f2);--muted:light-dark(#3d3d3d,#c8c8c8);--line:light-dark(#d6d6d6,#363636);--panel:light-dark(#f3f3f1,#1c1c1c);--yel:#f6c500;--yel2:#e3b200;--red:#d61f1f;--blk:#111111}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
-html[lang="ro"] body [lang="en"]{display:none!important}
-html[lang="en"] body [lang="ro"]{display:none!important}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
-.hero :focus-visible{outline-color:var(--blk)}
-.skip{position:absolute;left:12px;top:-60px;background:var(--blk);color:#fff;padding:10px 14px;z-index:20;border-radius:6px}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:200 800;font-display:swap;src:url(assets/fonts/atkinson-next-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:200 800;font-display:swap;src:url(assets/fonts/atkinson-next-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Colours: petrol and coral. --accent is for text and controls, --coral for filled areas (dark text on it). */
+:root{color-scheme:dark;--bg:#12303a;--deep:#0c242c;--panel:#1b424e;--ink:#f4f0ea;--muted:#bfd0d3;--line:#41636d;--accent:#ff9b7a;--on-accent:#0c242c;--ring:var(--ink);
+--coral:#ff9b7a;--night:#0c242c;--glow:#27596a;--far:#1b424e;--fig:#071a20;--tree:#6d98a1;--leaf:#3a6b78;--leaf2:#4d8491;--ground:#0c242c;--dome:#3b6470;--label:#f4f0ea}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f6f5;--deep:#e2ebeb;--panel:#ffffff;--ink:#10292f;--muted:#3d555b;--line:#9db3b6;--accent:#a8371a;--on-accent:#ffffff;
+--glow:#c5dadb;--far:#dce8e8;--fig:#10292f;--tree:#24464e;--leaf:#4c7a80;--leaf2:#6b979b;--ground:#c9d9d9;--dome:#7e9da0;--label:#10292f}
+*,::before,::after{box-sizing:border-box}*{min-width:0}
+html{scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Atkinson Hyperlegible Next",Verdana,system-ui,sans-serif;overflow-x:clip}
+/* .own: text always in its own language (the language button) */
+html[lang="ro"] body [lang="en"]:not(.own),html[lang="ro"] .lang .own[lang="ro"]{display:none!important}
+html[lang="en"] body [lang="ro"]:not(.own),html[lang="en"] .lang .own[lang="en"]{display:none!important}
+a{color:inherit;text-underline-offset:4px}
+p{margin:0 0 16px;max-width:62ch}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-80px;background:var(--coral);color:var(--night);font-weight:700;padding:12px 18px;z-index:20;border-radius:8px}
 .skip:focus{top:12px}
-.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
+.skip:focus-visible{outline-color:var(--night);outline-offset:-6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-nav{position:sticky;top:0;z-index:10;background:var(--yel);color:var(--blk);border-bottom:2px solid var(--blk)}
-nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:10px max(5vw,16px);max-width:none}
-.brand{font-weight:700;font-size:19px;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px;min-height:44px}
+.band{padding:clamp(56px,8vw,120px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.deep{background:var(--deep)}
+.coral{background:var(--coral);color:var(--night);--ring:var(--night)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.015em;text-wrap:balance;margin:0;font-weight:700}
+h1{font-size:clamp(34px,min(4.9vw,8.8svh),76px);line-height:1.02;letter-spacing:-.025em}
+h2{font-size:clamp(32px,4.2vw,56px);margin-bottom:24px}
+h3{font-size:clamp(22px,2vw,27px);line-height:1.2;margin-bottom:12px}
+.muted{color:var(--muted)}
+.small{font-size:16px}
+
+nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding:12px max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:12px;min-height:44px;margin-right:auto;font-size:22px;font-weight:700;letter-spacing:-.01em;text-decoration:none}
 .brand svg{flex:none}
-nav ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0}
-nav ul a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700}
-nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
-.lang{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border:2px solid var(--blk);border-radius:999px;background:#fff;color:var(--blk);cursor:pointer}
-.lang:hover{background:var(--blk);color:#fff}
-.hero{background:var(--yel);color:var(--blk);padding-bottom:0}
-.hero .top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px 48px;align-items:end}
-h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
-h1{font-size:clamp(34px,5vw,54px)}
-h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:18px}
-h3{font-size:22px;margin-bottom:8px}
-.lede{font-size:19px;margin:0 0 18px;max-width:52ch}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--blk)}
-.btn.dark{background:var(--blk);color:#fff}
-.btn.dark:hover{background:#333}
-.btn.light{background:transparent;color:var(--blk)}
-.btn.light:hover{background:#fff}
-.scene{margin-top:28px}
-.scene svg{display:block;width:100%;height:auto;max-height:520px}
-.scene text{font-family:"Atkinson Hyperlegible",Verdana,sans-serif;font-weight:700;fill:var(--blk);paint-order:stroke;stroke:var(--yel);stroke-width:7px;stroke-linejoin:round}
-.echo{animation:ping 1.6s ease-out infinite;transform-origin:588px 134px;transform-box:view-box}
-.echo.e2{animation-delay:.5s}
-@keyframes ping{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
-@media(prefers-reduced-motion:reduce){.echo{animation:none;opacity:1}}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.fact{border-top:4px solid var(--ink);padding-top:14px}
-.big{display:block;font-size:clamp(36px,4.4vw,52px);font-weight:700;line-height:1;margin-bottom:8px;white-space:nowrap}
-.fact p{margin:0;color:var(--muted)}
-.how{background:var(--panel)}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:24px}
-.card p{margin:0 0 14px}
-.tag{display:inline-block;font-size:14px;font-weight:700;background:var(--yel);color:var(--blk);padding:3px 10px;border-radius:999px;margin-bottom:10px}
-.rh{display:grid;gap:10px;margin:18px 0 10px}
-.row{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;align-items:center}
-.row b{font-size:15px}
-.track{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--line)}
-.track i{display:block;height:100%}
-.track .on{background:var(--ink)}
-.note{font-size:15px;color:var(--muted);margin:6px 0 0}
-.say{border-left:6px solid var(--yel);padding:14px 18px;margin:18px 0;font-size:22px;font-weight:700;background:var(--panel);border-radius:0 10px 10px 0}
-.say small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
-.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
-.rules li{border:2px solid var(--ink);border-radius:14px;padding:18px}
-.rules b{display:block;font-size:19px;margin-bottom:6px;line-height:1.2}
-.rules span{color:var(--muted);font-size:16px}
-.time{list-style:none;margin:0;padding:0;border-left:4px solid var(--ink);max-width:860px}
-.time li{position:relative;padding:0 0 26px 28px}
-.time li::before{content:"";position:absolute;left:-12px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--yel);border:3px solid var(--ink)}
-.time li.plan::before{background:var(--bg)}
-.time .when{font-weight:700;white-space:nowrap}
-.time .st{font-size:14px;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:999px;border:1.5px solid var(--ink)}
-.time p{margin:4px 0 0;max-width:62ch}
-.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.person{border-top:4px solid var(--yel);padding-top:12px}
-.person b{display:block;font-size:19px}
-.person span{color:var(--muted);font-size:16px}
-.contact{background:var(--blk);color:#fff}
-.contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 48px;align-items:start}
-.contact p{margin:0 0 14px;max-width:56ch}
-.contact ul{margin:0;padding-left:20px}
-.contact li{margin-bottom:8px}
-.mail{display:inline-block;font-size:clamp(20px,2.6vw,28px);font-weight:700;color:var(--yel);overflow-wrap:anywhere}
-.contact :focus-visible{outline-color:var(--yel)}
-footer{font-size:15px;color:var(--muted);padding:22px max(5vw,16px);border-top:1px solid var(--line)}
+nav ul{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;list-style:none;margin:0;padding:0}
+nav ul a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;text-decoration:none;font-weight:600}
+nav ul a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.pill{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.pill:hover{background:var(--ink);color:var(--bg)}
+.menu{display:none}
+.menu::after{content:"▾" / "";margin-left:6px}
+.menu[aria-expanded=true]::after{content:"▴" / ""}
+:root:not([data-theme=light]) .to-dark,:root[data-theme=light] .to-light{display:none}
+
+/* The opening fills exactly one screen under the nav (69px), whatever the browser's bars take.
+   The drawing is sized from the height; its ground strip is 84/640 of it. */
+.hero{--h:clamp(440px,100svh - 69px,1400px);--w:min(60vw,var(--h)*1.36);position:relative;overflow:clip;min-height:var(--h);display:flex;align-items:center;padding-block:20px calc(var(--w)*.1025 + 20px)}
+.hero .wrap{width:100%}
+.hero .say{position:relative;z-index:1;width:44%}
+.lede{font-size:clamp(18px,min(1.6vw,3svh),23px);line-height:1.5;margin:min(24px,2.6svh) 0 min(30px,3.4svh);max-width:38ch}
+.cta{display:flex;flex-wrap:wrap;gap:14px}
+.btn{display:inline-flex;align-items:center;min-height:54px;padding:8px 26px;border-radius:999px;border:2px solid var(--accent);font-weight:700;text-decoration:none;transition:background-color .15s,color .15s}
+.btn.main{background:var(--accent);color:var(--on-accent)}
+.btn.main:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.alt:hover{background:var(--accent);color:var(--on-accent)}
+.scene{margin:0;position:absolute;right:0;bottom:0;width:var(--w)}
+.scene svg{display:block;width:100%;height:auto;overflow:visible}
+.scene text{font:700 27px "Atkinson Hyperlegible Next",Verdana,sans-serif;fill:var(--label)}
+/* The beam: dots ripple out 3 times and stop within 5 seconds (WCAG 2.2.2), then all stay visible. */
+.ring{animation:ping 1.35s ease-in-out calc(var(--i)*.06s) 3}
+@keyframes ping{0%,100%{opacity:1}35%{opacity:.15}}
+
+.why{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px clamp(40px,7vw,110px);align-items:end}
+.why h2{font-size:clamp(30px,3.7vw,52px);line-height:1.12;margin:0 0 24px}
+.why h3{font-size:18px;color:var(--muted);font-weight:600;margin-bottom:6px;letter-spacing:0}
+.why dl{margin:0}
+.why dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;padding:16px 0;border-top:1px solid var(--line)}
+.why dt{font-weight:700}
+.why dd{margin:0}
+.why .price{font-weight:700}
+.why .note{flex-basis:100%;font-size:16px;color:var(--muted)}
+
+.head{max-width:760px;margin-bottom:44px}
+.head p{font-size:20px;color:var(--muted)}
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;margin:0 0 24px;padding:0}
+.zones li{background:var(--panel);border-radius:18px;padding:26px 22px 22px;display:flex;flex-direction:column}
+.zones .near{background:var(--coral);color:var(--night);--ring:var(--night);--ink:var(--night);--muted:var(--night);--accent:var(--night);--bg:var(--coral)}
+.zones p{color:var(--muted);margin-bottom:20px}
+.track{position:relative;display:block;height:26px;margin:6px 0 20px;overflow:hidden}
+.track::before{content:"";position:absolute;inset:12px 0 auto;height:2px;background:var(--muted);opacity:.45}
+.track i{position:absolute;top:3px;height:20px;border-radius:10px;background:var(--accent)}
+.track .playhead{top:0;left:0;width:100%;height:26px;border-radius:0;background:none;border-left:4px solid var(--ink);visibility:hidden}
+.zones .pill{margin-top:auto;align-self:start}
+
+.phone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px clamp(40px,7vw,110px);align-items:center;margin-top:clamp(64px,8vw,120px)}
+.tag{display:inline-block;font-size:16px;font-weight:600;border:2px dotted var(--accent);border-radius:999px;padding:4px 14px}
+.phone h3{font-size:clamp(27px,3vw,40px)}
+.speech{margin:0;background:var(--panel);border-radius:28px 28px 28px 6px;padding:clamp(26px,4vw,52px)}
+.speech blockquote{margin:0;font-size:clamp(30px,3.7vw,50px);font-weight:700;line-height:1.12;letter-spacing:-.02em}
+.speech figcaption{color:var(--muted);margin-top:18px}
+.where{display:flex;gap:14px;margin-bottom:26px}
+.where i{width:18px;height:18px;border-radius:50%;border:3px solid var(--muted)}
+.where i:last-child{background:var(--accent);border-color:var(--accent)}
+
+.build{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.build li:nth-child(2){margin-top:36px}.build li:nth-child(3){margin-top:72px}.build li:nth-child(4){margin-top:108px}
+.build img,.team img{display:block;width:100%;height:auto;border-radius:18px;background:var(--panel)}
+.build p{margin:16px 0 0}
+.build b{display:block;font-size:20px;line-height:1.3}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px clamp(40px,7vw,110px)}
+.time{list-style:none;margin:0;padding:0;position:relative}
+.time li{position:relative;padding:0 0 40px 46px}
+.time li:last-child{padding-bottom:0}
+.time li::after{content:"";position:absolute;left:10px;top:36px;bottom:0;border-left:4px dotted var(--dome)}
+.time li:last-child::after{display:none}
+.time li::before{content:"";position:absolute;left:0;top:4px;width:24px;height:24px;border-radius:50%;border:4px solid var(--accent)}
+.time .done::before{background:var(--accent)}
+.time .when{font-size:22px;font-weight:700;margin-right:12px}
+.time .st{font-size:16px;color:var(--muted)}
+.time p{margin:6px 0 0;color:var(--muted)}
+
+.quote blockquote{margin:0;font-size:clamp(30px,4.6vw,64px);font-weight:700;line-height:1.08;letter-spacing:-.025em;text-wrap:balance;max-width:20em}
+.quote figure{margin:0}
+.quote figcaption{margin-top:28px;font-size:19px}
+.quote a{font-weight:700;display:inline-block;padding:9px 0}
+
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 40px;list-style:none;margin:0;padding:0}
+.rules p{margin:0;color:var(--muted)}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ways article{background:var(--panel);border-radius:22px;padding:clamp(24px,2.6vw,36px)}
+.ways p:last-child{margin:0}.ways+.btn{margin-top:32px}
+
+.team{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px clamp(40px,6vw,90px);align-items:center}
+.team ul{list-style:none;margin:28px 0 0;padding:0}
+.team li{border-top:1px solid var(--line);padding:14px 0}
+.team b{display:block;font-size:21px}
+.contact{padding-block:clamp(56px,8vw,110px)}
+.mail{display:inline-block;font-size:clamp(22px,2.8vw,34px);font-weight:700;color:var(--accent);overflow-wrap:anywhere}
+footer{font-size:16px;color:var(--muted);padding:26px max(5vw,16px);border-top:1px solid var(--line);background:var(--deep)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
-@media(max-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:720px){.hero .top,.two,.contact .wrap{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){nav ul{display:none}.rules,.team{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.lede{font-size:18px}}
+
+@media(max-width:1000px){.zones,.build{grid-template-columns:repeat(2,minmax(0,1fr))}.build li:nth-child(n){margin-top:0}.build li:nth-child(even){margin-top:36px}.ways{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.js nav ul{display:none;order:1;flex-basis:100%;flex-direction:column;align-items:start;padding-bottom:8px}.js nav.open ul{display:flex}.js .menu{display:block}nav .wrap{gap:6px 10px}
+.hero{display:block;min-height:0;padding:44px 0 0}.hero .wrap{padding:0 max(5vw,16px)}.hero .say{width:auto}.lede{max-width:46ch}.scene{position:static;width:auto;max-width:760px;margin:12px 0 0 auto}
+.why,.phone,.split,.team{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:17px}.zones,.rules{grid-template-columns:minmax(0,1fr)}.build{grid-template-columns:minmax(0,1fr);gap:32px}.build li:nth-child(n){margin-top:0}.scene text{font-size:32px}}
+@media(max-width:420px){.brand{font-size:20px;gap:9px}.pill{padding:0 12px}}
+@media(max-width:379px){nav .wrap{gap:6px}.brand{font-size:19px;gap:7px}.pill{padding:0 9px}.menu::after{margin-left:4px}}
+@media(max-width:339px){html{scroll-padding-top:132px}}
+@media(max-height:480px){nav{position:static}html{scroll-padding-top:0}}
+@media(prefers-contrast:more){:root{--muted:var(--ink);--line:var(--ink)}}
+/* Photos (with their captions) drift gently into place while scrolling. Position only: nothing is ever hidden. */
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.build li,.speech{animation:drift linear both;animation-timeline:view();animation-range:entry 0% cover 40%}}}
+@keyframes drift{from{transform:translateY(28px)}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}.btn{transition:none}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main"><span lang="ro">Sari la conținut</span><span lang="en">Skip to content</span></a>
-<nav aria-label="Principal">
+<nav id="nav" aria-label="Principal">
   <div class="wrap">
     <a class="brand" href="#main">
-      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><line x1="5" y1="3" x2="21" y2="23" stroke="#111" stroke-width="6" stroke-linecap="round"/><line x1="5" y1="3" x2="21" y2="23" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="17" y1="18" x2="21" y2="23" stroke="#d61f1f" stroke-width="3" stroke-linecap="round"/></svg>
-      <span lang="ro">Baston inteligent</span><span lang="en">Smart cane</span>
+      <!-- the braille letter p -->
+      <svg width="24" height="34" viewBox="0 0 24 34" aria-hidden="true"><g fill="var(--accent)"><circle cx="6" cy="5" r="4.4"/><circle cx="6" cy="17" r="4.4"/><circle cx="6" cy="29" r="4.4"/><circle cx="18" cy="5" r="4.4"/></g><g fill="var(--dome)"><circle cx="18" cy="17" r="2.4"/><circle cx="18" cy="29" r="2.4"/></g></svg>
+      PathSense
     </a>
-    <ul>
+    <button class="pill menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span lang="ro">Meniu</span><span lang="en">Menu</span></button>
+    <ul id="menu">
       <li><a href="#cum"><span lang="ro">Cum funcționează</span><span lang="en">How it works</span></a></li>
       <li><a href="#stadiu"><span lang="ro">Stadiu</span><span lang="en">Progress</span></a></li>
       <li><a href="#echipa"><span lang="ro">Echipa</span><span lang="en">Team</span></a></li>
       <li><a href="#contact">Contact</a></li>
+      <li><button class="pill" id="themeBtn" type="button"><span class="to-light"><span lang="ro">Fundal deschis</span><span lang="en">Light background</span></span><span class="to-dark"><span lang="ro">Fundal închis</span><span lang="en">Dark background</span></span></button></li>
     </ul>
-    <button class="lang" id="langBtn" type="button"><span lang="en">Română</span><span lang="ro">English</span></button>
+    <button class="pill lang" id="langBtn" type="button"><span class="own" lang="ro">Română</span><span class="own" lang="en">English</span></button>
   </div>
 </nav>
 <main id="main">
 <header class="band hero">
   <div class="wrap">
-    <div class="top">
+    <div class="say">
       <h1><span lang="ro">Avertizare pentru obstacolele pe care bastonul alb nu le atinge</span><span lang="en">A warning for the obstacles a white cane can't touch</span></h1>
-      <div>
-        <p class="lede"><span lang="ro">Un modul care se prinde pe bastonul pe care îl folosiți deja. Vibrează în mâner când în față apare ceva la nivelul pieptului sau al capului, iar telefonul vă spune ce este.</span><span lang="en">A module that clips onto the cane you already use. It vibrates in the handle when something is ahead at chest or head height, and your phone tells you what it is.</span></p>
-        <div class="cta">
-          <a class="btn dark" href="#contact"><span lang="ro">Vreau să testez</span><span lang="en">I want to test it</span></a>
-          <a class="btn light" href="#parteneri"><span lang="ro">Parteneri și investitori</span><span lang="en">Partners and investors</span></a>
-        </div>
+      <p class="lede"><span lang="ro">PathSense este un modul care se prinde pe bastonul pe care îl folosiți deja. Mânerul vibrează când în față apare ceva între talie și cap.</span><span lang="en">PathSense is a module that clips onto the cane you already use. The handle vibrates when something is ahead between waist and head height.</span></p>
+      <div class="cta">
+        <a class="btn main" href="#testare"><span lang="ro">Vreau să testez</span><span lang="en">I want to test it</span></a>
+        <a class="btn alt" href="#cum"><span lang="ro">Cum funcționează</span><span lang="en">How it works</span></a>
       </div>
     </div>
-    <figure class="scene" style="margin-left:0;margin-right:0;margin-bottom:0">
-      <svg viewBox="0 0 760 400" aria-hidden="true" focusable="false">
-        <defs>
-          <pattern id="dome" width="22" height="16" patternUnits="userSpaceOnUse"><circle cx="11" cy="8" r="5" fill="#d4a400"/><circle cx="10" cy="7" r="2" fill="#ffe27a"/></pattern>
-          <linearGradient id="beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#d61f1f" stop-opacity=".55"/><stop offset="1" stop-color="#d61f1f" stop-opacity=".12"/></linearGradient>
-        </defs>
-        <rect x="0" y="352" width="760" height="48" fill="#ebb900"/>
-        <rect x="0" y="352" width="760" height="48" fill="url(#dome)"/>
-        <line x1="0" y1="351" x2="760" y2="351" stroke="#111" stroke-width="4"/>
-        <g transform="translate(26 0)">
-        <path d="M676 352 L680 120 Q684 80 690 40 L704 40 Q706 90 704 130 L708 352 Z" fill="#3b2a1a"/>
-        <path d="M684 150 Q640 132 600 130 Q575 129 556 136 L554 128 Q580 118 604 120 Q646 120 686 136 Z" fill="#3b2a1a"/>
-        <circle cx="560" cy="122" r="12" fill="#1d5a2c"/><circle cx="582" cy="114" r="10" fill="#246b35"/>
-        <circle cx="700" cy="20" r="62" fill="#1d5a2c"/><circle cx="640" cy="10" r="44" fill="#246b35"/><circle cx="752" cy="60" r="48" fill="#174a24"/>
+  </div>
+  <figure class="scene">
+      <svg id="scene" viewBox="0 0 820 640" aria-hidden="true" focusable="false">
+        <circle cx="262" cy="316" r="262" fill="var(--glow)"/>
+        <path d="M430 560V430h52v-46h70v72h44V340h62v96h54v-50h108v174Z" fill="var(--far)"/>
+        <circle cx="800" cy="60" r="150" fill="var(--leaf)"/><circle cx="700" cy="28" r="82" fill="var(--leaf2)"/>
+        <path d="M772 562Q786 380 776 236Q748 206 690 204Q664 204 640 212L638 202Q664 188 698 188Q748 188 778 204L784 90H820V562Z" fill="var(--tree)"/>
+        <circle cx="646" cy="196" r="17" fill="var(--leaf2)"/><circle cx="672" cy="180" r="13" fill="var(--leaf)"/>
+        <rect x="-1400" y="556" width="2220" height="84" fill="var(--ground)"/>
+        <g stroke="var(--dome)" stroke-linecap="round"><path d="M-1390 578H820" stroke-width="8" stroke-dasharray="0 28"/><path d="M-1376 600H820" stroke-width="10" stroke-dasharray="0 28"/><path d="M-1390 624H820" stroke-width="12" stroke-dasharray="0 28"/></g>
+        <g fill="var(--coral)"><g class="ring" style="--i:0"><circle cx="425.9" cy="395.3" r="2.4"/><circle cx="418.7" cy="366.6" r="2.4"/></g><g class="ring" style="--i:1"><circle cx="450.3" cy="397.1" r="2.7"/><circle cx="448.3" cy="374.5" r="2.7"/><circle cx="439.5" cy="353.6" r="2.7"/></g><g class="ring" style="--i:2"><circle cx="474.8" cy="398.8" r="3"/><circle cx="474.1" cy="378.5" r="3"/><circle cx="469.2" cy="358.8" r="3"/><circle cx="460.3" cy="340.6" r="3"/></g><g class="ring" style="--i:3"><circle cx="499.2" cy="400.5" r="3.4"/><circle cx="498.3" cy="375.1" r="3.4"/><circle cx="492.2" cy="350.4" r="3.4"/><circle cx="481" cy="327.6" r="3.4"/></g><g class="ring" style="--i:4"><circle cx="523.6" cy="402.2" r="3.7"/><circle cx="523.4" cy="379.3" r="3.7"/><circle cx="519.7" cy="356.7" r="3.7"/><circle cx="512.4" cy="335" r="3.7"/><circle cx="501.8" cy="314.6" r="3.7"/></g><g class="ring" style="--i:5"><circle cx="548.1" cy="403.9" r="4"/><circle cx="547.9" cy="377.1" r="4"/><circle cx="543.4" cy="350.8" r="4"/><circle cx="534.9" cy="325.4" r="4"/><circle cx="522.6" cy="301.6" r="4"/></g><g class="ring" style="--i:6"><circle cx="572.5" cy="405.6" r="4.3"/><circle cx="572.7" cy="381.1" r="4.3"/><circle cx="569.8" cy="356.8" r="4.3"/><circle cx="563.9" cy="333" r="4.3"/><circle cx="555" cy="310.2" r="4.3"/><circle cx="543.4" cy="288.7" r="4.3"/></g><g class="ring" style="--i:7"><circle cx="597" cy="407.3" r="4.6"/><circle cx="597.4" cy="384.3" r="4.6"/><circle cx="595.4" cy="361.5" r="4.6"/><circle cx="591" cy="338.9" r="4.6"/><circle cx="584.3" cy="316.9" r="4.6"/><circle cx="575.3" cy="295.8" r="4.6"/><circle cx="564.1" cy="275.7" r="4.6"/></g><g class="ring" style="--i:8"><circle cx="621.4" cy="409" r="5"/><circle cx="621.9" cy="383.5" r="5"/><circle cx="619.6" cy="358" r="5"/><circle cx="614.8" cy="333" r="5"/><circle cx="607.3" cy="308.5" r="5"/><circle cx="597.3" cy="285" r="5"/><circle cx="584.9" cy="262.7" r="5"/></g><g class="ring" style="--i:9"><circle cx="645.8" cy="410.7" r="5.3"/><circle cx="646.4" cy="386.6" r="5.3"/><circle cx="644.9" cy="362.6" r="5.3"/><circle cx="641.2" cy="338.8" r="5.3"/><circle cx="635.3" cy="315.4" r="5.3"/><circle cx="627.4" cy="292.7" r="5.3"/><circle cx="617.5" cy="270.7" r="5.3"/><circle cx="605.7" cy="249.7" r="9"/></g><g class="ring" style="--i:10"><circle cx="670.3" cy="412.4" r="5.6"/><circle cx="671" cy="389.4" r="5.6"/><circle cx="669.9" cy="366.5" r="5.6"/><circle cx="667" cy="343.6" r="5.6"/><circle cx="662.3" cy="321.1" r="5.6"/><circle cx="655.9" cy="299" r="5.6"/><circle cx="647.7" cy="277.5" r="5.6"/><circle cx="637.9" cy="256.7" r="9"/><circle cx="626.5" cy="236.7" r="9"/></g><g class="ring" style="--i:11"><circle cx="694.7" cy="414.1" r="5.9"/><circle cx="695.5" cy="389.2" r="5.9"/><circle cx="694.3" cy="364.3" r="5.9"/><circle cx="691.1" cy="339.6" r="5.9"/><circle cx="686.1" cy="315.2" r="5.9"/><circle cx="679.1" cy="291.3" r="5.9"/><circle cx="670.3" cy="267.9" r="5.9"/><circle cx="659.6" cy="245.4" r="9"/><circle cx="647.3" cy="223.8" r="9"/></g></g>
+        <g fill="none" stroke="var(--fig)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M196 372L156 462L118 544" stroke-width="40"/><path d="M206 372L244 456L266 544" stroke-width="40"/>
+          <path d="M112 548H138M262 548H292" stroke-width="20"/>
+          <path d="M202 236L200 362" stroke-width="72"/>
+          <path d="M214 232L246 316L292 372" stroke-width="28"/>
         </g>
-        <path d="M262 240 L566 111 A330 330 0 0 1 592 257 Z" fill="url(#beam)" stroke="#d61f1f" stroke-width="2" stroke-dasharray="6 6"/>
-        <path class="echo" d="M574 122 A18 18 0 0 0 574 146" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>
-        <path class="echo e2" d="M564 114 A28 28 0 0 0 564 154" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
-        <g fill="#111">
-          <path d="M150 226 L116 346" stroke="#111" stroke-width="22" stroke-linecap="round"/>
-          <path d="M168 226 L204 346" stroke="#111" stroke-width="22" stroke-linecap="round"/>
-          <ellipse cx="110" cy="349" rx="18" ry="6"/><ellipse cx="212" cy="349" rx="18" ry="6"/>
-          <rect x="134" y="114" width="48" height="118" rx="20"/>
-          <circle cx="160" cy="88" r="21"/>
-          <rect x="182" y="208" width="12" height="20" rx="3" fill="#333"/>
-        </g>
-        <line x1="212" y1="212" x2="430" y2="348" stroke="#111" stroke-width="10" stroke-linecap="round"/>
-        <line x1="214" y1="213" x2="428" y2="347" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-        <line x1="390" y1="323" x2="428" y2="347" stroke="#d61f1f" stroke-width="5" stroke-linecap="round"/>
-        <path d="M174 132 L212 210" stroke="#111" stroke-width="16" stroke-linecap="round"/>
-        <line x1="206" y1="208" x2="232" y2="224" stroke="#111" stroke-width="14" stroke-linecap="round"/>
-        <g transform="translate(250 236) rotate(32)">
-          <rect x="-24" y="-15" width="48" height="30" rx="7" fill="#fff" stroke="#111" stroke-width="3.5"/>
-          <circle cx="16" cy="-6" r="4.5" fill="#111"/><circle cx="16" cy="6" r="4.5" fill="#111"/>
-        </g>
-        <ellipse cx="430" cy="348" rx="46" ry="7" fill="none" stroke="#111" stroke-width="2.5" stroke-dasharray="5 5"/>
-        <line x1="400" y1="74" x2="420" y2="172" stroke="#111" stroke-width="2.5"/>
-        <text x="270" y="62" font-size="29" lang="ro">Modulul: talie → cap</text>
-        <text x="270" y="62" font-size="29" lang="en">Module: waist to head</text>
-        <text x="466" y="334" font-size="27" lang="ro">Bastonul: solul</text>
-        <text x="466" y="334" font-size="27" lang="en">Cane: the ground</text>
+        <circle cx="212" cy="152" r="37" fill="var(--fig)"/>
+        <path d="M284 364L600 553" stroke="var(--fig)" stroke-width="17" stroke-linecap="round"/>
+        <path d="M318 384L600 553" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+        <path d="M512 500.300L541 517.700M560 529L598 551.800" stroke="#d61f1f" stroke-width="9"/>
+        <g transform="translate(352 403) rotate(31)"><rect x="-36" y="-25" width="72" height="46" rx="9" fill="#1f9d6e"/><path d="M-36 6H36V12a9 9 0 0 1-9 9H-27a9 9 0 0 1-9-9Z" fill="#177a55"/><circle cx="27" cy="-14" r="7" fill="#e8eeee"/><circle cx="27" cy="-14" r="3.4" fill="#0c242c"/></g>
+        <ellipse cx="600" cy="556" rx="62" ry="11" fill="none" stroke="var(--label)" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round"/>
+        <text x="372" y="150" lang="ro">Modulul: talie – cap</text><text x="372" y="150" lang="en">Module: waist to head</text>
+        <rect x="478" y="582" width="244" height="44" rx="22" fill="var(--ground)"/>
+        <text x="600" y="613" text-anchor="middle" lang="ro">Bastonul: solul</text><text x="600" y="613" text-anchor="middle" lang="en">Cane: the ground</text>
       </svg>
       <figcaption class="sr"><span lang="ro">Desen: o persoană merge cu bastonul alb. Vârful bastonului verifică solul din față, iar fasciculul modulului, prins sub mâner, acoperă zona de la talie la cap și detectează o creangă joasă.</span><span lang="en">Drawing: a person walks with a white cane. The cane tip checks the ground ahead, while the beam from the module under the handle covers waist to head height and detects a low branch.</span></figcaption>
-    </figure>
-  </div>
+  </figure>
 </header>
-<section class="band" aria-labelledby="h-problem">
-  <div class="wrap">
-    <h2 id="h-problem"><span lang="ro">De ce</span><span lang="en">Why</span></h2>
-    <div class="facts">
-      <div class="fact">
-        <span class="big"><span lang="ro">Peste vârf</span><span lang="en">Above the tip</span></span>
-        <p><span lang="ro">Bastonul alb simte doar ce atinge pe sol. Crengile, oglinzile de camion, indicatoarele și ușile de portbagaj trec pe deasupra lui și lovesc la nivelul pieptului sau al capului.</span><span lang="en">A white cane only feels what it touches on the ground. Branches, truck mirrors, signs and open tailgates pass above it and hit at chest or head height.</span></p>
-      </div>
-      <div class="fact">
-        <span class="big">6.990 lei</span>
-        <p><span lang="ro">costă singurul baston inteligent vândut în România, plus un abonament lunar pentru aplicație.</span><span lang="en">is the price of the only smart cane sold in Romania, plus a monthly app subscription.</span></p>
-      </div>
-      <div class="fact">
-        <span class="big"><span lang="ro">Nimic la mijloc</span><span lang="en">Nothing between</span></span>
-        <p><span lang="ro">Între un baston clasic de câteva sute de lei și cel inteligent nu există o variantă accesibilă care să se adauge bastonului pe care îl aveți deja.</span><span lang="en">Between a classic cane costing a few hundred lei and the smart one, there is no affordable option that adds onto the cane you already own.</span></p>
-      </div>
+
+<section class="band deep" aria-labelledby="h-problem">
+  <div class="wrap why">
+    <div>
+      <h2 id="h-problem"><span lang="ro">Bastonul alb simte doar ce atinge pe sol. Restul lovește la nivelul pieptului sau al capului.</span><span lang="en">A white cane only feels what it touches on the ground. The rest hits at chest or head height.</span></h2>
+      <p class="muted"><span lang="ro">Crengile, oglinzile de camion, indicatoarele și ușile de portbagaj deschise trec pe deasupra vârfului. Există deja dispozitive care ajută, dar sunt scumpe. Noi vrem să facem unul accesibil, care se adaugă bastonului pe care îl aveți deja.</span><span lang="en">Branches, truck mirrors, signs and open tailgates pass above the tip. Devices that help already exist, but they are expensive. We want to make an affordable one that adds onto the cane you already own.</span></p>
+    </div>
+    <div>
+      <h3><span lang="ro">Ce există astăzi</span><span lang="en">What exists today</span></h3>
+      <dl>
+        <div><dt>WeWALK 2</dt><dd class="price"><span lang="ro">6.990 lei</span><span lang="en">6,990 lei</span></dd><dd class="note"><span lang="ro">Baston inteligent complet. Preț la eAccesibil, România.</span><span lang="en">A complete smart cane. Price at eAccesibil, Romania.</span></dd></div>
+        <div><dt>Rango</dt><dd class="price"><span lang="ro">2.500 €</span><span lang="en">€2,500</span></dd><dd class="note"><span lang="ro">Modul pentru bastonul alb, cu semnale sonore în căști. Preț la CECIAA și Accessolutions, Franța.</span><span lang="en">A module for the white cane, with sound alerts in headphones. Price at CECIAA and Accessolutions, France.</span></dd></div>
+        <div><dt><span lang="ro">Prototipul PathSense</span><span lang="en">PathSense prototype</span></dt><dd class="price"><span lang="ro">piese de aproximativ 400 lei</span><span lang="en">parts of about 400 lei</span></dd><dd class="note"><span lang="ro">Doar costul pieselor. Încă nu avem un preț de vânzare.</span><span lang="en">The cost of the parts only. We don't have a selling price yet.</span></dd></div>
+      </dl>
+      <p class="note muted small"><span lang="ro">Prețuri verificate pe 24 decembrie 2026.</span><span lang="en">Prices checked on 24 December 2026.</span></p>
     </div>
   </div>
 </section>
-<section class="band how" id="cum" aria-labelledby="h-how">
+
+<section class="band" id="cum" aria-labelledby="h-how">
   <div class="wrap">
-    <h2 id="h-how"><span lang="ro">Cum funcționează</span><span lang="en">How it works</span></h2>
-    <div class="two">
-      <article class="card">
-        <span class="tag"><span lang="ro">Pe baston</span><span lang="en">On the cane</span></span>
-        <h3><span lang="ro">Vibrații care spun cât de aproape</span><span lang="en">Vibration that tells you how close</span></h3>
-        <p><span lang="ro">Un senzor ultrasonic privește înainte, ușor în sus. Când ceva apare la mai puțin de 2 metri, mânerul vibrează în impulsuri tot mai dese, iar la nivelul vârfului bastonului vibrația devine continuă.</span><span lang="en">An ultrasonic sensor looks forward and slightly up. When something comes within 2 metres, the handle pulses faster and faster, and becomes continuous at the distance of the cane tip.</span></p>
-        <div class="rh" id="rhythms" aria-hidden="true"></div>
-        <p class="note"><span lang="ro">Ritmurile reale, la setările implicite. Fiecare utilizator le poate regla din aplicație; setările rămân salvate în modul.</span><span lang="en">The real rhythms at default settings. Each user can adjust them from the app; settings stay saved in the module.</span></p>
-      </article>
-      <article class="card">
-        <span class="tag"><span lang="ro">Pe telefon</span><span lang="en">On the phone</span></span>
-        <h3><span lang="ro">Camera spune ce este</span><span lang="en">The camera says what it is</span></h3>
-        <p><span lang="ro">Telefonul, purtat la centură, recunoaște obiectele din cale și le anunță în română, prin cititorul de ecran al utilizatorului (TalkBack sau VoiceOver) și căștile Bluetooth.</span><span lang="en">The phone, worn on the belt, recognises objects in the path and announces them in Romanian through the user's own screen reader (TalkBack or VoiceOver) and Bluetooth headphones.</span></p>
-        <p class="say"><span lang="ro">„Bicicletă, în față, la dreapta.”</span><span lang="en">“Bicycle ahead, on the right.”</span><small><span lang="ro">Exemplu de anunț</span><span lang="en">Example announcement, spoken in Romanian</span></small></p>
+    <div class="head">
+      <h2 id="h-how"><span lang="ro">Cu cât e mai aproape, cu atât vibrează mai des</span><span lang="en">The closer it is, the faster it pulses</span></h2>
+      <p><span lang="ro">Un senzor ultrasonic privește înainte, ușor în sus. Mânerul începe să vibreze la aproximativ 2 metri. Ascultați cele patru ritmuri.</span><span lang="en">An ultrasonic sensor looks forward and slightly up. The handle starts to vibrate at about 2 metres. Listen to the four rhythms.</span></p>
+    </div>
+    <ol class="zones" role="list">
+      <li data-gap="650"><h3><span lang="ro">Aproape 2 m</span><span lang="en">About 2 m</span></h3><span class="track" aria-hidden="true"></span><p><span lang="ro">Impulsuri scurte și rare, cu pauze de 0,65 secunde.</span><span lang="en">Short, slow pulses, with gaps of 0.65 seconds.</span></p>
+        <button class="pill" type="button"><span lang="ro">Ascultați<span class="sr"> ritmul pentru aproape 2 metri</span></span><span lang="en">Listen<span class="sr"> to the rhythm at about 2 metres</span></span></button></li>
+      <li data-gap="330"><h3><span lang="ro">Mai aproape</span><span lang="en">Closer</span></h3><span class="track" aria-hidden="true"></span><p><span lang="ro">Impulsuri mai dese, cu pauze de 0,33 secunde.</span><span lang="en">Faster pulses, with gaps of 0.33 seconds.</span></p>
+        <button class="pill" type="button"><span lang="ro">Ascultați<span class="sr"> ritmul pentru mai aproape</span></span><span lang="en">Listen<span class="sr"> to the rhythm for closer</span></span></button></li>
+      <li data-gap="120"><h3><span lang="ro">Foarte aproape</span><span lang="en">Very close</span></h3><span class="track" aria-hidden="true"></span><p><span lang="ro">Impulsuri foarte dese, cu pauze de 0,12 secunde.</span><span lang="en">Very fast pulses, with gaps of 0.12 seconds.</span></p>
+        <button class="pill" type="button"><span lang="ro">Ascultați<span class="sr"> ritmul pentru foarte aproape</span></span><span lang="en">Listen<span class="sr"> to the rhythm for very close</span></span></button></li>
+      <li data-gap="0" class="near"><h3><span lang="ro">La vârful bastonului</span><span lang="en">At the cane tip</span></h3><span class="track" aria-hidden="true"></span><p><span lang="ro">Vibrație continuă, de la aproximativ 73 cm.</span><span lang="en">Continuous vibration, from about 73 cm.</span></p>
+        <button class="pill" type="button"><span lang="ro">Ascultați<span class="sr"> vibrația continuă</span></span><span lang="en">Listen<span class="sr"> to the continuous vibration</span></span></button></li>
+    </ol>
+    <p class="muted small"><span lang="ro">Sunt ritmurile reale, la setările implicite; fiecare utilizator le poate schimba din aplicație. Pe unele telefoane Android, butoanele fac și telefonul să vibreze. Este o aproximare: motorul din baston se simte altfel.</span><span lang="en">These are the real rhythms at default settings; each user can change them in the app. On some Android phones, the buttons also make the phone vibrate. It's an approximation: the motor in the cane feels different.</span></p>
+
+    <div class="phone">
+      <div>
+        <p class="tag"><span lang="ro">Experiment, în teste</span><span lang="en">Experimental, in testing</span></p>
+        <h3><span lang="ro">Să știți și ce este, nu doar cât de aproape</span><span lang="en">Knowing what it is, not only how close</span></h3>
+        <p><span lang="ro">Încercăm să recunoaștem obiectele din cale cu o cameră și să le anunțăm în română. În prototip am folosit camera telefonului, iar anunțul se aude prin vocea aplicației sau prin cititorul de ecran al utilizatorului. Testat pe Android, cu TalkBack.</span><span lang="en">We are trying to recognise objects in the path with a camera and announce them in Romanian. The prototype used the phone's camera, with the announcement spoken by the app or by the user's own screen reader. Tested on Android, with TalkBack.</span></p>
+        <p><span lang="ro">Vrem să mutăm camera în modul, ca telefonul să rămână în buzunar. Vibrațiile nu depind de această parte.</span><span lang="en">We want to move the camera into the module, so the phone can stay in your pocket. The vibrations don't depend on this part.</span></p>
         <p><span lang="ro">Imaginile sunt procesate doar în memoria telefonului. Nu sunt salvate și nu pleacă nicăieri.</span><span lang="en">Images are processed only in the phone's memory. They are never saved or sent anywhere.</span></p>
-      </article>
+      </div>
+      <figure class="speech">
+        <div class="where" aria-hidden="true"><i></i><i></i><i></i></div>
+        <blockquote><span lang="ro">„Bicicletă, în față, la dreapta.”</span><span lang="en">“Bicycle, ahead, on the right.”</span></blockquote>
+        <figcaption><span lang="ro">Exemplu de anunț</span><span lang="en">Example announcement, spoken in Romanian</span></figcaption>
+      </figure>
     </div>
   </div>
 </section>
-<section class="band" aria-labelledby="h-rules">
+
+<section class="band deep" aria-labelledby="h-build">
   <div class="wrap">
-    <h2 id="h-rules"><span lang="ro">Ce promitem</span><span lang="en">What we commit to</span></h2>
-    <ul class="rules">
-      <li><b><span lang="ro">Funcționează fără telefon</span><span lang="en">Works without the phone</span></b><span><span lang="ro">Avertizarea rulează pe modul. Dacă telefonul se descarcă, bastonul tot vibrează.</span><span lang="en">Warnings run on the module. If the phone dies, the cane still vibrates.</span></span></li>
-      <li><b><span lang="ro">Completează, nu înlocuiește</span><span lang="en">Adds, never replaces</span></b><span><span lang="ro">Vârful bastonului și instruirea de orientare rămân pe primul loc.</span><span lang="en">The cane tip and orientation training come first.</span></span></li>
-      <li><b><span lang="ro">Fără date sensibile</span><span lang="en">No sensitive data</span></b><span><span lang="ro">Fără imagini salvate, fără recunoaștere facială, fără istoric al locațiilor.</span><span lang="en">No stored images, no face recognition, no location history.</span></span></li>
-      <li><b><span lang="ro">Construit cu utilizatorii</span><span lang="en">Built with users</span></b><span><span lang="ro">Fiecare versiune este testată de persoane nevăzătoare înainte să mergem mai departe.</span><span lang="en">Every version is tested by blind users before we move on.</span></span></li>
-    </ul>
+    <div class="head">
+      <h2 id="h-build"><span lang="ro">De la câteva fire la un modul pe baston</span><span lang="en">From a handful of wires to a module on a cane</span></h2>
+      <p><span lang="ro">Primul prototip a apărut în noiembrie 2026, la ACTSEED.PITCH: nouă echipe de studenți, o lună, patru prototipuri arătate publicului. Al nostru a fost unul dintre ele.</span><span lang="en">The first prototype took shape in November 2026, at ACTSEED.PITCH: nine student teams, one month, four prototypes shown to the public. Ours was one of them.</span></p>
+    </div>
+    <ol class="build" role="list">
+      <li><img src="assets/photos/breadboard.webp" width="500" height="375" loading="lazy" alt="Mâini care țin o placă de test cu senzorul ultrasonic, un microcontroler și fire colorate." data-en="Hands holding a breadboard with the ultrasonic sensor, a microcontroller and coloured wires."><p><b><span lang="ro">Primul circuit</span><span lang="en">The first circuit</span></b><span class="muted"><span lang="ro">Senzorul și placa, ținute în mână.</span><span lang="en">The sensor and the board, held in one hand.</span></span></p></li>
+      <li><img src="assets/photos/printer.webp" width="1000" height="750" loading="lazy" alt="Capul unei imprimante 3D în lucru, deasupra plăcii de printare." data-en="The head of a 3D printer at work above the print bed."><p><b><span lang="ro">Carcasa printată 3D</span><span lang="en">The 3D-printed case</span></b><span class="muted"><span lang="ro">O modificăm și o printăm din nou.</span><span lang="en">We change it and print it again.</span></span></p></li>
+      <li><img src="assets/photos/inside.webp" width="980" height="735" loading="lazy" alt="Interiorul carcasei verzi: senzor, placă, baterie și multe fire de prototipare." data-en="Inside the green case: sensor, board, battery and many prototyping wires."><p><b><span lang="ro">Interiorul</span><span lang="en">The inside</span></b><span class="muted"><span lang="ro">Firele acestea vor fi înlocuite de prima noastră placă electronică.</span><span lang="en">Our first circuit board will replace these wires.</span></span></p></li>
+      <li><img src="assets/photos/module.webp" width="500" height="375" loading="lazy" alt="Modulul verde, prins sub mânerul unui baston alb. În față se văd cei doi ochi ai senzorului." data-en="The green module, fixed below the handle of a white cane. The sensor's two round eyes face forward."><p><b><span lang="ro">Modulul pe baston</span><span lang="en">The module on the cane</span></b><span class="muted"><span lang="ro">Se prinde sub mâner, pe un baston alb obișnuit.</span><span lang="en">It clips below the handle of an ordinary white cane.</span></span></p></li>
+    </ol>
   </div>
 </section>
-<section class="band how" id="stadiu" aria-labelledby="h-status">
-  <div class="wrap">
-    <h2 id="h-status"><span lang="ro">Unde suntem</span><span lang="en">Where we are</span></h2>
-    <ol class="time">
-      <li><span class="when"><span lang="ro">Noiembrie 2026</span><span lang="en">November 2026</span></span><span class="st"><span lang="ro">realizat</span><span lang="en">done</span></span>
-        <p><span lang="ro">Prototip funcțional, prezentat la finala ACTSEED.TECH de la UTCN și testat cu utilizatori nevăzători din Cluj, cu sprijinul asociației locale a nevăzătorilor.</span><span lang="en">Working prototype, shown at the ACTSEED.TECH final at UTCN and tested with blind users in Cluj, with the support of the local association of blind people.</span></p></li>
-      <li class="plan"><span class="when"><span lang="ro">Decembrie 2026</span><span lang="en">December 2026</span></span><span class="st"><span lang="ro">în lucru</span><span lang="en">in progress</span></span>
-        <p><span lang="ro">Prima placă electronică proprie (PCB), în locul firelor de prototipare.</span><span lang="en">Our first custom circuit board (PCB), replacing prototype wiring.</span></p></li>
-      <li class="plan"><span class="when"><span lang="ro">Începutul lui 2027</span><span lang="en">Early 2027</span></span><span class="st"><span lang="ro">planificat</span><span lang="en">planned</span></span>
-        <p><span lang="ro">Carcasă mai mică și mai ușoară, rezistentă la ploaie, testată în mod regulat de un grup de utilizatori.</span><span lang="en">A smaller, lighter, rain-resistant case, tested regularly by a panel of users.</span></p></li>
-      <li class="plan"><span class="when">2027</span><span class="st"><span lang="ro">planificat</span><span lang="en">planned</span></span>
+
+<section class="band" id="stadiu" aria-labelledby="h-status">
+  <div class="wrap split">
+    <div>
+      <h2 id="h-status"><span lang="ro">Unde suntem</span><span lang="en">Where we are</span></h2>
+      <p class="muted"><span lang="ro">PathSense este un prototip. Nu se poate cumpăra încă.</span><span lang="en">PathSense is a prototype. You can't buy it yet.</span></p>
+    </div>
+    <ol class="time" role="list">
+      <li class="done"><span class="when"><span lang="ro">Noiembrie 2026</span><span lang="en">November 2026</span></span><span class="st"><span lang="ro">realizat</span><span lang="en">done</span></span>
+        <p><span lang="ro">Prototip funcțional, testat cu utilizatori nevăzători din Cluj, cu sprijinul asociației locale a nevăzătorilor.</span><span lang="en">Working prototype, tested with blind users in Cluj, with the support of the local association of blind people.</span></p></li>
+      <li><span class="when"><span lang="ro">Începutul lui 2027</span><span lang="en">Early 2027</span></span><span class="st"><span lang="ro">în lucru</span><span lang="en">in progress</span></span>
+        <p><span lang="ro">Prima placă electronică proprie, în locul firelor de prototipare.</span><span lang="en">Our first custom circuit board, replacing the prototyping wires.</span></p></li>
+      <li><span class="when"><span lang="ro">Martie 2027</span><span lang="en">March 2027</span></span><span class="st"><span lang="ro">planificat</span><span lang="en">planned</span></span>
+        <p><span lang="ro">Un prototip complet: placa noastră, într-o carcasă nouă. Scopul: mai mică, mai ușoară și rezistentă la ploaie.</span><span lang="en">A complete prototype: our own board in a new case. The goal: smaller, lighter and able to withstand rain.</span></p></li>
+      <li><span class="when"><span lang="ro">Mai târziu, în 2027</span><span lang="en">Later in 2027</span></span><span class="st"><span lang="ro">planificat</span><span lang="en">planned</span></span>
         <p><span lang="ro">O primă serie pilot, folosită zilnic de utilizatori reali.</span><span lang="en">A first pilot batch, used every day by real users.</span></p></li>
     </ol>
   </div>
 </section>
-<section class="band" id="echipa" aria-labelledby="h-team">
+
+<section class="band coral quote" aria-label="Din presă" data-en="In the press">
+  <div class="wrap"><figure>
+    <blockquote><span lang="ro">„Noi nu încercăm să scoatem bastonul din funcțiune. Noi doar adăugăm informație.”</span><span lang="en">“We're not trying to put the cane out of use. We just add information.”</span></blockquote>
+    <figcaption><span lang="ro">Echipa, la Radio România Cluj, 15 decembrie 2026.</span><span lang="en">The team, on Radio România Cluj, 15 December 2026. Translated from Romanian.</span><br>
+    <a href="https://www.radiocluj.ro/2026/12/15/incluziv-tehnologii-asistive-realizate-cu-buget-de-student/"><span lang="ro">Citiți articolul la Radio România Cluj</span><span lang="en">Read the article on Radio România Cluj (in Romanian)</span></a></figcaption>
+  </figure></div>
+</section>
+
+<section class="band" aria-labelledby="h-rules">
+  <div class="wrap split">
+    <h2 id="h-rules"><span lang="ro">Ce promitem</span><span lang="en">What we commit to</span></h2>
+    <ul class="rules" role="list">
+      <li><h3><span lang="ro">Construit cu utilizatorii</span><span lang="en">Built with users</span></h3><p><span lang="ro">Scopul nostru: fiecare versiune nouă să fie testată de persoane nevăzătoare înainte să mergem mai departe.</span><span lang="en">Our goal: every new version is tested by blind users before we move on.</span></p></li>
+      <li><h3><span lang="ro">Completează, nu înlocuiește</span><span lang="en">Adds, never replaces</span></h3><p><span lang="ro">Vârful bastonului și instruirea de orientare rămân pe primul loc.</span><span lang="en">The cane tip and orientation training come first.</span></p></li>
+      <li><h3><span lang="ro">Funcționează fără telefon</span><span lang="en">Works without the phone</span></h3><p><span lang="ro">Avertizarea rulează pe modul. Dacă telefonul se descarcă, bastonul tot vibrează.</span><span lang="en">Warnings run on the module. If the phone dies, the cane still vibrates.</span></p></li>
+      <li><h3><span lang="ro">Fără date sensibile</span><span lang="en">No sensitive data</span></h3><p><span lang="ro">Fără imagini salvate, fără recunoaștere facială, fără istoric al locațiilor.</span><span lang="en">No stored images, no face recognition, no location history.</span></p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band deep" aria-labelledby="h-ways">
   <div class="wrap">
-    <h2 id="h-team"><span lang="ro">Echipa</span><span lang="en">The team</span></h2>
-    <p style="margin:0 0 22px;max-width:62ch"><span lang="ro">Patru studenți la Mecatronică, Universitatea Tehnică din Cluj-Napoca.</span><span lang="en">Four Mechatronics students at the Technical University of Cluj-Napoca.</span></p>
-    <div class="team">
-      <div class="person"><b>Mario Mandra</b><span lang="ro">Coordonator · hardware, CAD, carcasă</span><span lang="en">Team lead · hardware, CAD, enclosure</span></div>
-      <div class="person"><b>Mario Puica</b><span lang="ro">Mecatronică, UTCN</span><span lang="en">Mechatronics, UTCN</span></div>
-      <div class="person"><b>Sebastian Lera</b><span lang="ro">Mecatronică, UTCN</span><span lang="en">Mechatronics, UTCN</span></div>
-      <div class="person"><b>Darius Valeanu</b><span lang="ro">Mecatronică, UTCN</span><span lang="en">Mechatronics, UTCN</span></div>
+    <h2 id="h-ways"><span lang="ro">Cum puteți ajuta</span><span lang="en">How you can help</span></h2>
+    <div class="ways">
+      <article id="testare"><h3><span lang="ro">Testați prototipul</span><span lang="en">Test the prototype</span></h3>
+        <p><span lang="ro">Pentru persoane nevăzătoare sau cu vedere slabă, și pentru specialiști în orientare și mobilitate.</span><span lang="en">For blind and low-vision people, and for orientation and mobility specialists.</span></p>
+        <p class="muted"><span lang="ro">Pregătim următoarele sesiuni, cu prototipul nou. O sesiune durează 30–45 de minute, în Cluj, cu un însoțitor alături. Ne spuneți ce merge și ce nu.</span><span lang="en">We're preparing the next sessions, with the new prototype. A session takes 30–45 minutes, in Cluj, with a companion beside you. You tell us what works and what doesn't.</span></p></article>
+      <article id="primarii"><h3><span lang="ro">Aduceți testele în orașul dumneavoastră</span><span lang="en">Bring testing to your city</span></h3>
+        <p><span lang="ro">Pentru primării, instituții și asociații.</span><span lang="en">For city halls, institutions and associations.</span></p>
+        <p class="muted"><span lang="ro">Căutăm un loc pentru sesiuni de testare și legătura cu utilizatorii locali. Mai târziu, ne dorim un proiect pilot.</span><span lang="en">We're looking for a place to hold test sessions and a link to local users. Later, we hope to run a pilot project.</span></p></article>
+      <article id="parteneri"><h3><span lang="ro">Susțineți următorul pas</span><span lang="en">Back the next step</span></h3>
+        <p><span lang="ro">Pentru investitori și parteneri.</span><span lang="en">For investors and partners.</span></p>
+        <p class="muted"><span lang="ro">PathSense este astăzi un proiect studențesc. Vrem să devină startup și căutăm finanțare pentru o primă serie pilot. Vă arătăm ce am construit și vă trimitem prezentarea.</span><span lang="en">PathSense is a student project today. We want to turn it into a startup, and we're looking for funding for a first pilot batch. We'll show you what we've built and send you our deck.</span></p></article>
+    </div>
+    <a class="btn main" href="#contact"><span lang="ro">Luați legătura cu noi</span><span lang="en">Get in touch</span></a>
+  </div>
+</section>
+
+<section class="band" id="echipa" aria-labelledby="h-team">
+  <div class="wrap team">
+    <img src="assets/photos/team.webp" width="680" height="660" loading="lazy" alt="Cei patru membri ai echipei, în picioare, unul lângă altul. Unul ține bastonul alb cu primul prototip, învelit în bandă galbenă." data-en="The four team members standing side by side. One holds the white cane with the first prototype, wrapped in yellow tape.">
+    <div>
+      <h2 id="h-team"><span lang="ro">Patru studenți la Mecatronică</span><span lang="en">Four Mechatronics students</span></h2>
+      <p class="muted"><span lang="ro">Universitatea Tehnică din Cluj-Napoca. În fotografie, cu primul prototip.</span><span lang="en">Technical University of Cluj-Napoca. Pictured with the first prototype.</span></p>
+      <ul role="list">
+        <li><b>Mario Mandra</b></li>
+        <li><b>Mario Puica</b></li>
+        <li><b>Sebastian Lera</b></li>
+        <li><b>Darius Valeanu</b></li>
+      </ul>
     </div>
   </div>
 </section>
-<section class="band contact" id="contact" aria-labelledby="h-contact">
-  <div class="wrap">
+
+<section class="band deep contact" id="contact" aria-labelledby="h-contact">
+  <div class="wrap split">
+    <h2 id="h-contact"><span lang="ro">Hai să vorbim</span><span lang="en">Let's talk</span></h2>
     <div>
-      <h2 id="h-contact"><span lang="ro">Hai să vorbim</span><span lang="en">Let's talk</span></h2>
-      <p id="parteneri"><span lang="ro">Căutăm persoane nevăzătoare care vor să testeze prototipul, specialiști în orientare și mobilitate, parteneri și finanțare pentru o primă serie pilot.</span><span lang="en">We are looking for blind people who want to test the prototype, orientation and mobility specialists, partners, and funding for a first pilot batch.</span></p>
-      <ul>
-        <li><span lang="ro">Testare: o sesiune de 30–45 de minute, în Cluj, cu un însoțitor alături.</span><span lang="en">Testing: a 30–45 minute session in Cluj, with a companion beside you.</span></li>
-        <li><span lang="ro">Parteneri și investitori: vă trimitem prezentarea și vă arătăm prototipul.</span><span lang="en">Partners and investors: we'll send our deck and show you the prototype.</span></li>
-      </ul>
-    </div>
-    <div>
-      <p><span lang="ro">Scrieți-ne la</span><span lang="en">Write to us at</span></p>
-      <p><a class="mail" id="mail" href="#contact"></a></p>
-      <p style="font-size:15px;opacity:.85">Cluj-Napoca, România</p>
+      <div id="reach">
+        <p><span class="mail"><span lang="ro">Echipa PathSense</span><span lang="en">The PathSense team</span></span></p>
+        <p>Mario Mandra, Mario Puica, Sebastian Lera, Darius Valeanu<br><span lang="ro">Cluj-Napoca</span><span lang="en">Cluj-Napoca, Romania</span></p>
+        <p><span lang="ro">Adresa de email va apărea aici în curând.</span><span lang="en">Our email address will appear here soon.</span></p>
+      </div>
     </div>
   </div>
 </section>
 </main>
 <footer>
   <div class="wrap">
-    <span>© 2026 <span lang="ro">Baston inteligent · UTCN Cluj-Napoca</span><span lang="en">Smart cane · UTCN Cluj-Napoca</span></span>
+    <span>© 2026 PathSense · UTCN Cluj-Napoca</span>
     <span><span lang="ro">Prototip în dezvoltare. Nu înlocuiește bastonul alb sau instruirea de orientare.</span><span lang="en">Prototype in development. Does not replace the white cane or orientation training.</span></span>
   </div>
 </footer>
 <script>
 {
+  // TODO(team): fill these in and the contact section shows them. PHONE is optional, e.g. '+40 700 000 000'.
   const EMAIL = '';
-  const mail = document.getElementById('mail');
-  if (EMAIL) {
-    mail.textContent = EMAIL;
-    mail.href = 'mailto:' + EMAIL;
-  } else {
-    const p = mail.parentElement;
-    p.previousElementSibling.innerHTML = '<span lang="ro">Coordonator echipă</span><span lang="en">Team lead</span>';
-    p.innerHTML = '<span class="mail">Mario Mandra</span>';
-  }
+  const PHONE = '';
+  const $ = id => document.getElementById(id);
   const root = document.documentElement;
-  const btn = document.getElementById('langBtn');
+  const nav = $('nav');
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  if (EMAIL) {
+    $('reach').innerHTML =
+      '<p><span lang="ro">Scrieți-ne la</span><span lang="en">Write to us at</span></p>' +
+      `<p><a class="mail" href="mailto:${EMAIL}">${EMAIL}</a></p>` +
+      (PHONE ? '<p><span lang="ro">sau sunați la</span><span lang="en">or call</span></p>' +
+        `<p><a class="mail" href="tel:${PHONE.replace(/[^+\d]/g, '')}">${PHONE}</a></p>` : '');
+  }
+
+  // Language. Visible text comes in pairs in the HTML; attributes can't, so they are swapped here:
+  // the Romanian is in the attribute, the English in data-en.
+  const desc = document.querySelector('meta[name=description]');
+  const TEXT = {
+    ro: { title: document.title, nav: 'Principal', desc: desc.content },
+    en: { title: 'PathSense · white cane module', nav: 'Main', desc: 'PathSense is a module that clips onto a white cane and vibrates to warn of obstacles from waist to head height. A project by Mechatronics students at UTCN Cluj-Napoca.' }
+  };
+  const swaps = [...document.querySelectorAll('[data-en]')].map(el => {
+    const attr = el.tagName === 'IMG' ? 'alt' : 'aria-label';
+    return { el, attr, ro: el.getAttribute(attr), en: el.dataset.en };
+  });
   const setLang = l => {
     root.lang = l;
-    document.title = l === 'ro' ? 'Baston inteligent' : 'Smart cane';
-    try { localStorage.setItem('lang', l); } catch (e) {}
+    document.title = TEXT[l].title;
+    desc.content = TEXT[l].desc;
+    nav.setAttribute('aria-label', TEXT[l].nav);
+    for (const s of swaps) s.el.setAttribute(s.attr, s[l]);
   };
-  let saved = null;
-  try { saved = localStorage.getItem('lang'); } catch (e) {}
-  if (saved === 'en' || saved === 'ro') setLang(saved);
-  btn.addEventListener('click', () => setLang(root.lang === 'ro' ? 'en' : 'ro'));
-  const PULSE = 220, WIN = 2400;
-  const rows = [
-    { ro: 'Aproape 2 m', en: 'About 2 m', gap: 650 },
-    { ro: 'Mai aproape', en: 'Closer', gap: 330 },
-    { ro: 'Foarte aproape', en: 'Very close', gap: 120 },
-    { ro: 'La vârful bastonului', en: 'At the cane tip', gap: 0 }
-  ];
-  const segs = gap => {
-    if (!gap) return '<i class="on" style="width:100%"></i>';
-    let t = 0, out = '';
-    while (t < WIN) {
-      const on = Math.min(PULSE, WIN - t);
-      out += `<i class="on" style="width:${on / WIN * 100}%"></i>`;
-      t += on;
-      const off = Math.min(gap, WIN - t);
-      if (off > 0) out += `<i style="width:${off / WIN * 100}%"></i>`;
-      t += off;
-    }
+  const setUrl = l => {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', l);
+    try { history.replaceState(null, '', u); } catch (e) {}
+  };
+  setLang(root.lang); // chosen by the script in <head>
+  if (root.lang === 'en') setUrl('en');
+  $('langBtn').addEventListener('click', () => {
+    const l = root.lang === 'ro' ? 'en' : 'ro';
+    setLang(l);
+    setUrl(l);
+    store('lang', l);
+  });
+
+  $('themeBtn').addEventListener('click', () => {
+    const light = root.dataset.theme !== 'light';
+    if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+    store('theme', light ? 'light' : 'dark');
+  });
+
+  const menuBtn = $('menuBtn');
+  const setMenu = open => { nav.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', open); };
+  menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  $('menu').addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  nav.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
+  });
+
+  // The four rhythms: drawn as pulses, played as a low buzz, and felt where the phone can vibrate.
+  const PULSE = 220, WIN = 3000; // ms
+  let audio = null, playing = null;
+  const pulses = gap => {
+    if (!gap) return [[0, WIN]];
+    const out = [];
+    for (let t = 0; t < WIN; t += PULSE + gap) out.push([t, Math.min(PULSE, WIN - t)]);
     return out;
   };
-  document.getElementById('rhythms').innerHTML = rows.map(r =>
-    `<div class="row"><b><span lang="ro">${r.ro}</span><span lang="en">${r.en}</span></b><div class="track">${segs(r.gap)}</div></div>`
-  ).join('');
+  const stop = () => {
+    if (!playing) return;
+    try { playing.osc.stop(); } catch (e) {}
+    if (playing.move) playing.move.cancel();
+    playing.head.style.visibility = '';
+    clearTimeout(playing.timer);
+    if (navigator.vibrate) navigator.vibrate(0);
+    playing = null;
+  };
+  const play = (list, gap, head) => {
+    stop();
+    const now = { head };
+    playing = now;
+    try {
+      audio = audio || new AudioContext();
+      audio.resume();
+      const osc = audio.createOscillator(), low = audio.createBiquadFilter(), vol = audio.createGain();
+      osc.type = 'sawtooth'; osc.frequency.value = 160;
+      low.type = 'lowpass'; low.frequency.value = 900;
+      vol.gain.value = 0;
+      osc.connect(low).connect(vol).connect(audio.destination);
+      const t0 = audio.currentTime + .03;
+      for (const [t, d] of list) {
+        const a = t0 + t / 1000, b = a + d / 1000;
+        vol.gain.setValueAtTime(0, a); vol.gain.linearRampToValueAtTime(.2, a + .012);
+        vol.gain.setValueAtTime(.2, b - .012); vol.gain.linearRampToValueAtTime(0, b);
+      }
+      osc.start(t0); osc.stop(t0 + WIN / 1000);
+      now.osc = osc;
+    } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate(gap ? list.flatMap(([, d]) => [d, gap]) : [WIN]);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      head.style.visibility = 'visible';
+      now.move = head.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], { duration: WIN });
+    }
+    now.timer = setTimeout(stop, WIN + 100);
+  };
+  for (const li of document.querySelectorAll('.zones li')) {
+    const gap = +li.dataset.gap, list = pulses(gap), track = li.querySelector('.track');
+    track.innerHTML = list.map(([t, d]) => `<i style="left:${t / WIN * 100}%;width:${d / WIN * 100}%"></i>`).join('') + '<i class="playhead"></i>';
+    li.querySelector('button').addEventListener('click', () => play(list, gap, track.lastElementChild));
+  }
 }
 </script>
 </body>

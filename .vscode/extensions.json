@@ -1,6 +1,5 @@
 {
   "recommendations": [
-    "anthropic.claude-code",
     "ms-vscode.live-server",
     "deque-systems.vscode-axe-linter",
     "streetsidesoftware.code-spell-checker",

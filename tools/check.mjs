@@ -7,7 +7,7 @@
 //   - focus ring visible and at least 3:1 against what's behind it, for every Tab stop
 //   - animations that never stop (WCAG 2.2.2) and motion when reduced motion is on
 // Screenshots go to checks/. Exit code 1 if any problem was found.
-// It can't replace testing with TalkBack, VoiceOver and NVDA: see docs/release-checklist.md.
+// It can't replace testing with TalkBack, VoiceOver and NVDA.
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -58,6 +58,8 @@ async function openPage(browser, file, { width, lang, scheme, motion = 'no-prefe
   const context = await browser.newContext({
     viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: motion
   });
+  // The site is dark unless the visitor picks the light background; that choice is kept in localStorage.
+  await context.addInitScript(t => { try { localStorage.setItem('theme', t); } catch (e) {} }, scheme);
   const page = await context.newPage();
   const url = pathToFileURL(path.join(root, file)).href + `?lang=${lang}`;
   await page.goto(url, { waitUntil: 'load' });
@@ -154,8 +156,8 @@ async function runAxe(page, ctx) {
 
 const browser = await launch();
 for (const file of pages) {
-  for (const scheme of SCHEMES) {
-    for (const lang of LANGS) {
+  // The four language / colour combinations run side by side, to finish sooner.
+  await Promise.all(SCHEMES.flatMap(scheme => LANGS.map(async lang => {
       for (const width of WIDTHS) {
         const ctx = `${file} ${lang} ${scheme} ${width}px`;
         const { context, page } = await openPage(browser, file, { width, lang, scheme });
@@ -163,16 +165,19 @@ for (const file of pages) {
         if (width === 1280 || width === 390) await checkFocus(page, ctx);
         if (width === 1280) await checkMotion(page, ctx, false);
         if (AXE_WIDTHS.includes(width)) {
-          if (scheme === 'light' && SHOT_WIDTHS.includes(width)) {
-            const name = `${path.basename(file, '.html')}-${lang}-${width}.png`;
+          if (SHOT_WIDTHS.includes(width)) {
+            const name = `${path.basename(file, '.html')}-${lang}-${scheme}-${width}.png`;
+            await page.evaluate(async () => { // lazy photos would be blank in the screenshot
+              for (const i of document.images) i.loading = 'eager';
+              await Promise.all([...document.images].map(i => i.decode()));
+            });
             await page.screenshot({ path: path.join(outDir, name), fullPage: true });
           }
           await runAxe(page, ctx);
         }
         await context.close();
       }
-    }
-  }
+  })));
   const { context, page } = await openPage(browser, file, { width: 1280, lang: 'ro', scheme: 'light', motion: 'reduce' });
   await checkMotion(page, `${file} reduced motion`, true);
   await context.close();
@@ -195,4 +200,4 @@ if (problems.size) {
   console.log('\nFAIL');
   process.exit(1);
 }
-console.log('\nPASS: no problems found by the automated check. Now do docs/release-checklist.md before a release.');
+console.log('\nPASS: no problems found by the automated check. Before a release, also test with a screen reader.');
