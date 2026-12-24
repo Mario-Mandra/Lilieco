@@ -1,12 +1,12 @@
-# PathSense
+# Lilieco
 
-PathSense is a module that clips onto a white cane and vibrates to warn of obstacles from waist to head height.
-It adds to the white cane and to orientation training; it never replaces them. It is a prototype, built by four
+Lilieco is a module that clips onto a white cane and vibrates to warn of obstacles from waist to head height.
+It adds to the white cane and to orientation training; it never replaces them. The name joins *liliac*, Romanian for bat, and echo. It is a prototype, built by four
 Mechatronics students at the Technical University of Cluj-Napoca: Mario Mandra, Mario Puica, Sebastian Lera and
 Darius Valeanu.
 
-- **Website:** https://mario-mandra.github.io/pathsense/ (Romanian) · https://mario-mandra.github.io/pathsense/en/ (English)
-- **Cane app:** https://mario-mandra.github.io/pathsense/app/
+- **Website:** https://mario-mandra.github.io/Lilieco/ (Romanian) · https://mario-mandra.github.io/Lilieco/en/ (English)
+- **Cane app:** https://mario-mandra.github.io/Lilieco/app/
 
 ## What's here
 

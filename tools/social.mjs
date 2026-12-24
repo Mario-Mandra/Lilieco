@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const at = p => fileURLToPath(new URL('../' + p, import.meta.url));
-const NAME = 'PathSense';
+const NAME = 'Lilieco';
 const LINES = ['Modul pentru bastonul alb', 'White cane module'];
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -15,12 +15,12 @@ await page.goto(new URL('../index.html', import.meta.url).href);
 await page.evaluate(({ NAME, LINES }) => {
   const scene = document.getElementById('scene');
   scene.querySelectorAll('text, rect[rx="22"]').forEach(e => e.remove());
-  scene.style.cssText = 'position:absolute;right:0;bottom:0;width:760px;height:auto;overflow:visible';
+  scene.style.cssText = 'position:absolute;right:0;bottom:0;width:720px;height:auto;overflow:visible';
   const mark = document.querySelector('.brand svg');
-  mark.style.cssText = 'width:52px;height:74px';
+  mark.style.cssText = 'width:132px;height:87px';
   const text = document.createElement('div');
   text.style.cssText = 'position:absolute;left:64px;top:64px;font-size:32px;line-height:1.35';
-  text.innerHTML = `<h1 style="font-size:84px;margin:22px 0 20px">${NAME}</h1>${LINES.map(l => `<p style="margin:0">${l}</p>`).join('')}`;
+  text.innerHTML = `<h1 style="font-size:84px;margin:14px 0 18px">${NAME}</h1>${LINES.map(l => `<p style="margin:0">${l}</p>`).join('')}`;
   text.prepend(mark);
   document.body.replaceChildren(scene, text);
   document.body.style.cssText = 'position:relative;width:1200px;height:630px;overflow:hidden';
@@ -28,6 +28,6 @@ await page.evaluate(({ NAME, LINES }) => {
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: at('assets/social-preview.png') });
 await page.setViewportSize({ width: 180, height: 180 });
-await page.setContent(`<body style="margin:0;background:#12303a">${readFileSync(at('assets/favicon.svg'), 'utf8').replace('<svg', '<svg width="180" height="180" style="display:block"')}`);
+await page.setContent(`<body style="margin:0;background:#1a2450">${readFileSync(at('assets/favicon.svg'), 'utf8').replace('<svg', '<svg width="180" height="180" style="display:block"')}`);
 await page.screenshot({ path: at('assets/icon-180.png') });
 await browser.close();

@@ -2,7 +2,7 @@
   "name": "smart-cane-website",
   "private": true,
   "type": "module",
-  "description": "Public website of the smart white cane module (UTCN Cluj-Napoca)",
+  "description": "Website of Lilieco, a module for the white cane (UTCN Cluj-Napoca)",
   "scripts": {
     "serve": "node tools/serve.mjs",
     "serve:phone": "node tools/serve.mjs --phone",

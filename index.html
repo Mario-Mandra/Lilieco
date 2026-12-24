@@ -13,9 +13,9 @@
   if (installed || appKeys.some(function (k) { return p.has(k); })) location.replace('app/' + location.search + location.hash);
 })();
 </script>
-<title>PathSense · modul pentru bastonul alb</title>
-<meta name="description" content="PathSense este un modul care se prinde pe bastonul alb și avertizează prin vibrații obstacolele de la talie până la cap. Proiect al studenților de la Mecatronică, UTCN Cluj-Napoca.">
-<meta name="theme-color" content="#12303a">
+<title>Lilieco · modul pentru bastonul alb</title>
+<meta name="description" content="Lilieco este un modul care se prinde pe bastonul alb și avertizează prin vibrații obstacolele de la talie până la cap. Proiect al studenților de la Mecatronică, UTCN Cluj-Napoca.">
+<meta name="theme-color" content="#1a2450">
 <script>
 /* Before anything is drawn. Language: ?lang= in the link, then the visitor's last choice, then Romanian.
    Colours: dark, unless the visitor chose the light background. */
@@ -27,16 +27,16 @@
   d.classList.add('js');
 })();
 </script>
-<link rel="alternate" hreflang="ro" href="https://mario-mandra.github.io/pathsense/">
-<link rel="alternate" hreflang="en" href="https://mario-mandra.github.io/pathsense/?lang=en">
-<link rel="alternate" hreflang="x-default" href="https://mario-mandra.github.io/pathsense/">
+<link rel="alternate" hreflang="ro" href="https://mario-mandra.github.io/Lilieco/">
+<link rel="alternate" hreflang="en" href="https://mario-mandra.github.io/Lilieco/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://mario-mandra.github.io/Lilieco/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <!-- Link previews don't run scripts, so these are in both languages. No og:url: it would drop ?lang=en. -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="PathSense · modul pentru bastonul alb · white cane module">
+<meta property="og:title" content="Lilieco · modul pentru bastonul alb · white cane module">
 <meta property="og:description" content="Un modul pentru bastonul alb, care avertizează prin vibrații obstacolele de la talie până la cap. · A white cane add-on that vibrates to warn of obstacles from waist to head height.">
-<meta property="og:image" content="https://mario-mandra.github.io/pathsense/assets/social-preview.png">
+<meta property="og:image" content="https://mario-mandra.github.io/Lilieco/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Desen: o persoană merge cu bastonul alb, iar modulul detectează o creangă joasă. · Drawing: a person walks with a white cane and the module detects a low branch.">
@@ -44,11 +44,11 @@
 <style>
 @font-face{font-family:"Atkinson Hyperlegible Next";font-weight:200 800;font-display:swap;src:url(assets/fonts/atkinson-next-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Atkinson Hyperlegible Next";font-weight:200 800;font-display:swap;src:url(assets/fonts/atkinson-next-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-/* Colours: petrol and coral. --accent is for text and controls, --coral for filled areas (dark text on it). */
-:root{color-scheme:dark;--bg:#12303a;--deep:#0c242c;--panel:#1b424e;--ink:#f4f0ea;--muted:#bfd0d3;--line:#41636d;--accent:#ff9b7a;--on-accent:#0c242c;--ring:var(--ink);
---coral:#ff9b7a;--night:#0c242c;--glow:#27596a;--far:#1b424e;--fig:#071a20;--tree:#6d98a1;--leaf:#3a6b78;--leaf2:#4d8491;--ground:#0c242c;--dome:#3b6470;--label:#f4f0ea}
-:root[data-theme=light]{color-scheme:light;--bg:#f3f6f5;--deep:#e2ebeb;--panel:#ffffff;--ink:#10292f;--muted:#3d555b;--line:#9db3b6;--accent:#a8371a;--on-accent:#ffffff;
---glow:#c5dadb;--far:#dce8e8;--fig:#10292f;--tree:#24464e;--leaf:#4c7a80;--leaf2:#6b979b;--ground:#c9d9d9;--dome:#7e9da0;--label:#10292f}
+/* Colours: night blue and lilac. --accent is for text and controls, --lilac for filled areas (dark text on it). */
+:root{color-scheme:dark;--bg:#1a2450;--deep:#121a3f;--panel:#28346b;--ink:#f3f1fb;--muted:#c5cae8;--line:#4d5998;--accent:#cdb5ff;--on-accent:#121a3f;--ring:var(--ink);
+--lilac:#cdb5ff;--night:#121a3f;--moon:#dedaf4;--crater:#cbc5ea;--far:#26326a;--fig:#0b1130;--tree:#7d88c4;--leaf:#3f4b8c;--leaf2:#5764a8;--ground:#121a3f;--dome:#5562a6;--label:#f3f1fb}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f5fc;--deep:#e8e6f5;--panel:#ffffff;--ink:#171f45;--muted:#464d76;--line:#a5a9cd;--accent:#6235a6;--on-accent:#ffffff;
+--moon:#d8d2f1;--crater:#c9c1ea;--far:#dfdff0;--fig:#171f45;--tree:#39437a;--leaf:#6d77ad;--leaf2:#8c95c5;--ground:#d0d1e9;--dome:#838ab9;--label:#171f45}
 *,::before,::after{box-sizing:border-box}*{min-width:0}
 html{scroll-padding-top:88px}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Atkinson Hyperlegible Next",Verdana,system-ui,sans-serif;overflow-x:clip}
@@ -58,14 +58,14 @@ html[lang="en"] body [lang="ro"]:not(.own),html[lang="en"] .lang .own[lang="en"]
 a{color:inherit;text-underline-offset:4px}
 p{margin:0 0 16px;max-width:62ch}
 :focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:6px}
-.skip{position:absolute;left:12px;top:-80px;background:var(--coral);color:var(--night);font-weight:700;padding:12px 18px;z-index:20;border-radius:8px}
+.skip{position:absolute;left:12px;top:-80px;background:var(--lilac);color:var(--night);font-weight:700;padding:12px 18px;z-index:20;border-radius:8px}
 .skip:focus{top:12px}
 .skip:focus-visible{outline-color:var(--night);outline-offset:-6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .band{padding:clamp(56px,8vw,120px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .deep{background:var(--deep)}
-.coral{background:var(--coral);color:var(--night);--ring:var(--night)}
+.lilac{background:var(--lilac);color:var(--night);--ring:var(--night)}
 h1,h2,h3{line-height:1.08;letter-spacing:-.015em;text-wrap:balance;margin:0;font-weight:700}
 h1{font-size:clamp(34px,min(4.9vw,8.8svh),76px);line-height:1.02;letter-spacing:-.025em}
 h2{font-size:clamp(32px,4.2vw,56px);margin-bottom:24px}
@@ -89,7 +89,7 @@ nav ul a:hover{text-decoration:underline;text-decoration-thickness:2px}
 
 /* The opening fills exactly one screen under the nav (69px), whatever the browser's bars take.
    The drawing is sized from the height; its ground strip is 84/640 of it. */
-.hero{--h:clamp(440px,100svh - 69px,1400px);--w:min(60vw,var(--h)*1.36);position:relative;overflow:clip;min-height:var(--h);display:flex;align-items:center;padding-block:20px calc(var(--w)*.1025 + 20px)}
+.hero{--h:clamp(440px,100svh - 69px,1400px);--w:min(56vw,50vw + 70px,var(--h)*1.36);position:relative;overflow:clip;min-height:var(--h);display:flex;align-items:center;padding-block:20px calc(var(--w)*.1025 + 20px)}
 .hero .wrap{width:100%}
 .hero .say{position:relative;z-index:1;width:44%}
 .lede{font-size:clamp(18px,min(1.6vw,3svh),23px);line-height:1.5;margin:min(24px,2.6svh) 0 min(30px,3.4svh);max-width:38ch}
@@ -101,8 +101,12 @@ nav ul a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .scene{margin:0;position:absolute;right:0;bottom:0;width:var(--w)}
 .scene svg{display:block;width:100%;height:auto;overflow:visible}
 .scene text{font:700 27px "Atkinson Hyperlegible Next",Verdana,sans-serif;fill:var(--label)}
+.scene .motto{font-size:33px}
 /* The beam: dots ripple out 3 times and stop within 5 seconds (WCAG 2.2.2), then all stay visible. */
 .ring{animation:ping 1.35s ease-in-out calc(var(--i)*.06s) 3}
+/* Two bats glide in once, 3 seconds. */
+.bat{animation:glide 2.6s cubic-bezier(.2,.7,.3,1) both}.bat.late{animation-delay:.4s}
+@keyframes glide{from{transform:translate(260px,-150px)}40%{transform:translate(120px,-30px)}}
 @keyframes ping{0%,100%{opacity:1}35%{opacity:.15}}
 
 .why{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px clamp(40px,7vw,110px);align-items:end}
@@ -115,11 +119,19 @@ nav ul a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .why .price{font-weight:700}
 .why .note{flex-basis:100%;font-size:16px;color:var(--muted)}
 
+.name{padding-block:clamp(48px,7vw,100px)}
+.name .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px clamp(40px,6vw,90px);align-items:center}
+.name svg{display:block;width:100%;height:auto}
+.name h2{font-size:clamp(28px,3.4vw,46px)}
+/* The lilac bands have a bat-wing edge. */
+.lilac,.contact{position:relative}
+.lilac::before,.contact::before{content:"";position:absolute;left:0;right:0;bottom:100%;margin-bottom:-1px;height:30px;background:radial-gradient(76px 30px at 50% 0,transparent 98%,var(--edge)) 50% 0/144px 30px repeat-x}
+.lilac{--edge:var(--lilac)}.contact{--edge:var(--deep)}
 .head{max-width:760px;margin-bottom:44px}
 .head p{font-size:20px;color:var(--muted)}
 .zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;margin:0 0 24px;padding:0}
 .zones li{background:var(--panel);border-radius:18px;padding:26px 22px 22px;display:flex;flex-direction:column}
-.zones .near{background:var(--coral);color:var(--night);--ring:var(--night);--ink:var(--night);--muted:var(--night);--accent:var(--night);--bg:var(--coral)}
+.zones .near{background:var(--lilac);color:var(--night);--ring:var(--night);--ink:var(--night);--muted:var(--night);--accent:var(--night);--bg:var(--lilac)}
 .zones p{color:var(--muted);margin-bottom:20px}
 .track{position:relative;display:block;height:26px;margin:6px 0 20px;overflow:hidden}
 .track::before{content:"";position:absolute;inset:12px 0 auto;height:2px;background:var(--muted);opacity:.45}
@@ -178,7 +190,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 @media(max-width:1000px){.zones,.build{grid-template-columns:repeat(2,minmax(0,1fr))}.build li:nth-child(n){margin-top:0}.build li:nth-child(even){margin-top:36px}.ways{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.js nav ul{display:none;order:1;flex-basis:100%;flex-direction:column;align-items:start;padding-bottom:8px}.js nav.open ul{display:flex}.js .menu{display:block}nav .wrap{gap:6px 10px}
 .hero{display:block;min-height:0;padding:44px 0 0}.hero .wrap{padding:0 max(5vw,16px)}.hero .say{width:auto}.lede{max-width:46ch}.scene{position:static;width:auto;max-width:760px;margin:12px 0 0 auto}
-.why,.phone,.split,.team{grid-template-columns:minmax(0,1fr)}}
+.why,.phone,.split,.team,.name .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){body{font-size:17px}.zones,.rules{grid-template-columns:minmax(0,1fr)}.build{grid-template-columns:minmax(0,1fr);gap:32px}.build li:nth-child(n){margin-top:0}.scene text{font-size:32px}}
 @media(max-width:420px){.brand{font-size:20px;gap:9px}.pill{padding:0 12px}}
 @media(max-width:379px){nav .wrap{gap:6px}.brand{font-size:19px;gap:7px}.pill{padding:0 9px}.menu::after{margin-left:4px}}
@@ -188,7 +200,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 /* Photos (with their captions) drift gently into place while scrolling. Position only: nothing is ever hidden. */
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.build li,.speech{animation:drift linear both;animation-timeline:view();animation-range:entry 0% cover 40%}}}
 @keyframes drift{from{transform:translateY(28px)}}
-@media(prefers-reduced-motion:reduce){.ring{animation:none}.btn{transition:none}}
+@media(prefers-reduced-motion:reduce){.ring,.bat{animation:none}.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -196,9 +208,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <nav id="nav" aria-label="Principal">
   <div class="wrap">
     <a class="brand" href="#main">
-      <!-- the braille letter p -->
-      <svg width="24" height="34" viewBox="0 0 24 34" aria-hidden="true"><g fill="var(--accent)"><circle cx="6" cy="5" r="4.4"/><circle cx="6" cy="17" r="4.4"/><circle cx="6" cy="29" r="4.4"/><circle cx="18" cy="5" r="4.4"/></g><g fill="var(--dome)"><circle cx="18" cy="17" r="2.4"/><circle cx="18" cy="29" r="2.4"/></g></svg>
-      PathSense
+      <!-- a bat; the three dots down its body are the braille letter l -->
+      <svg width="50" height="33" viewBox="0 2 64 42" aria-hidden="true"><path d="M32 12Q34 12 35.4 11L38 5.6Q41 8.6 41 14Q50 14 60 7.6Q61 18 57 27Q52 22.2 46.6 29.6Q41.4 27.4 38.4 33.4Q36 37.6 32 39.4Q28 37.6 25.6 33.4Q22.6 27.4 17.4 29.6Q12 22.2 7 27Q3 18 4 7.6Q14 14 23 14Q23 8.6 26 5.6L28.6 11Q30 12 32 12Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="3.4" stroke-linejoin="round"/><g fill="var(--bg)"><circle cx="32" cy="17.8" r="2.8"/><circle cx="32" cy="25" r="2.8"/><circle cx="32" cy="32.2" r="2.8"/></g></svg>
+      Lilieco
     </a>
     <button class="pill menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span lang="ro">Meniu</span><span lang="en">Menu</span></button>
     <ul id="menu">
@@ -216,7 +228,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <div class="say">
       <h1><span lang="ro">Avertizare pentru obstacolele pe care bastonul alb nu le atinge</span><span lang="en">A warning for the obstacles a white cane can't touch</span></h1>
-      <p class="lede"><span lang="ro">PathSense este un modul care se prinde pe bastonul pe care îl folosiți deja. Mânerul vibrează când în față apare ceva între talie și cap.</span><span lang="en">PathSense is a module that clips onto the cane you already use. The handle vibrates when something is ahead between waist and head height.</span></p>
+      <p class="lede"><span lang="ro">Lilieco este un modul care se prinde pe bastonul pe care îl folosiți deja. Mânerul vibrează când în față apare ceva între talie și cap.</span><span lang="en">Lilieco is a module that clips onto the cane you already use. The handle vibrates when something is ahead between waist and head height.</span></p>
       <div class="cta">
         <a class="btn main" href="#testare"><span lang="ro">Vreau să testez</span><span lang="en">I want to test it</span></a>
         <a class="btn alt" href="#cum"><span lang="ro">Cum funcționează</span><span lang="en">How it works</span></a>
@@ -225,14 +237,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
   <figure class="scene">
       <svg id="scene" viewBox="0 0 820 640" aria-hidden="true" focusable="false">
-        <circle cx="262" cy="316" r="262" fill="var(--glow)"/>
-        <path d="M430 560V430h52v-46h70v72h44V340h62v96h54v-50h108v174Z" fill="var(--far)"/>
+        <circle cx="222" cy="318" r="216" fill="var(--moon)"/><g fill="var(--crater)"><circle cx="98" cy="262" r="26"/><circle cx="330" cy="214" r="17"/><circle cx="96" cy="372" r="13"/><circle cx="352" cy="300" r="11"/></g>
+        <g class="bat"><g transform="translate(362 54) rotate(-10)"><path d="M32 12Q34 12 35.4 11L38 5.6Q41 8.6 41 14Q50 14 60 7.6Q61 18 57 27Q52 22.2 46.6 29.6Q41.4 27.4 38.4 33.4Q36 37.6 32 39.4Q28 37.6 25.6 33.4Q22.6 27.4 17.4 29.6Q12 22.2 7 27Q3 18 4 7.6Q14 14 23 14Q23 8.6 26 5.6L28.6 11Q30 12 32 12Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="3.4" stroke-linejoin="round"/></g></g>
+        <g class="bat late"><g transform="translate(478 52) rotate(8) scale(.62)"><path d="M32 12Q34 12 35.4 11L38 5.6Q41 8.6 41 14Q50 14 60 7.6Q61 18 57 27Q52 22.2 46.6 29.6Q41.4 27.4 38.4 33.4Q36 37.6 32 39.4Q28 37.6 25.6 33.4Q22.6 27.4 17.4 29.6Q12 22.2 7 27Q3 18 4 7.6Q14 14 23 14Q23 8.6 26 5.6L28.6 11Q30 12 32 12Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="3.4" stroke-linejoin="round"/></g></g>
+        <path d="M440 560V452l34-40 34 40v-18h44V352l26-62 26 62v96h40l32-44 32 44h40v-36h108v148Z" fill="var(--far)"/>
         <circle cx="800" cy="60" r="150" fill="var(--leaf)"/><circle cx="700" cy="28" r="82" fill="var(--leaf2)"/>
         <path d="M772 562Q786 380 776 236Q748 206 690 204Q664 204 640 212L638 202Q664 188 698 188Q748 188 778 204L784 90H820V562Z" fill="var(--tree)"/>
         <circle cx="646" cy="196" r="17" fill="var(--leaf2)"/><circle cx="672" cy="180" r="13" fill="var(--leaf)"/>
         <rect x="-1400" y="556" width="2220" height="84" fill="var(--ground)"/>
         <g stroke="var(--dome)" stroke-linecap="round"><path d="M-1390 578H820" stroke-width="8" stroke-dasharray="0 28"/><path d="M-1376 600H820" stroke-width="10" stroke-dasharray="0 28"/><path d="M-1390 624H820" stroke-width="12" stroke-dasharray="0 28"/></g>
-        <g fill="var(--coral)"><g class="ring" style="--i:0"><circle cx="425.9" cy="395.3" r="2.4"/><circle cx="418.7" cy="366.6" r="2.4"/></g><g class="ring" style="--i:1"><circle cx="450.3" cy="397.1" r="2.7"/><circle cx="448.3" cy="374.5" r="2.7"/><circle cx="439.5" cy="353.6" r="2.7"/></g><g class="ring" style="--i:2"><circle cx="474.8" cy="398.8" r="3"/><circle cx="474.1" cy="378.5" r="3"/><circle cx="469.2" cy="358.8" r="3"/><circle cx="460.3" cy="340.6" r="3"/></g><g class="ring" style="--i:3"><circle cx="499.2" cy="400.5" r="3.4"/><circle cx="498.3" cy="375.1" r="3.4"/><circle cx="492.2" cy="350.4" r="3.4"/><circle cx="481" cy="327.6" r="3.4"/></g><g class="ring" style="--i:4"><circle cx="523.6" cy="402.2" r="3.7"/><circle cx="523.4" cy="379.3" r="3.7"/><circle cx="519.7" cy="356.7" r="3.7"/><circle cx="512.4" cy="335" r="3.7"/><circle cx="501.8" cy="314.6" r="3.7"/></g><g class="ring" style="--i:5"><circle cx="548.1" cy="403.9" r="4"/><circle cx="547.9" cy="377.1" r="4"/><circle cx="543.4" cy="350.8" r="4"/><circle cx="534.9" cy="325.4" r="4"/><circle cx="522.6" cy="301.6" r="4"/></g><g class="ring" style="--i:6"><circle cx="572.5" cy="405.6" r="4.3"/><circle cx="572.7" cy="381.1" r="4.3"/><circle cx="569.8" cy="356.8" r="4.3"/><circle cx="563.9" cy="333" r="4.3"/><circle cx="555" cy="310.2" r="4.3"/><circle cx="543.4" cy="288.7" r="4.3"/></g><g class="ring" style="--i:7"><circle cx="597" cy="407.3" r="4.6"/><circle cx="597.4" cy="384.3" r="4.6"/><circle cx="595.4" cy="361.5" r="4.6"/><circle cx="591" cy="338.9" r="4.6"/><circle cx="584.3" cy="316.9" r="4.6"/><circle cx="575.3" cy="295.8" r="4.6"/><circle cx="564.1" cy="275.7" r="4.6"/></g><g class="ring" style="--i:8"><circle cx="621.4" cy="409" r="5"/><circle cx="621.9" cy="383.5" r="5"/><circle cx="619.6" cy="358" r="5"/><circle cx="614.8" cy="333" r="5"/><circle cx="607.3" cy="308.5" r="5"/><circle cx="597.3" cy="285" r="5"/><circle cx="584.9" cy="262.7" r="5"/></g><g class="ring" style="--i:9"><circle cx="645.8" cy="410.7" r="5.3"/><circle cx="646.4" cy="386.6" r="5.3"/><circle cx="644.9" cy="362.6" r="5.3"/><circle cx="641.2" cy="338.8" r="5.3"/><circle cx="635.3" cy="315.4" r="5.3"/><circle cx="627.4" cy="292.7" r="5.3"/><circle cx="617.5" cy="270.7" r="5.3"/><circle cx="605.7" cy="249.7" r="9"/></g><g class="ring" style="--i:10"><circle cx="670.3" cy="412.4" r="5.6"/><circle cx="671" cy="389.4" r="5.6"/><circle cx="669.9" cy="366.5" r="5.6"/><circle cx="667" cy="343.6" r="5.6"/><circle cx="662.3" cy="321.1" r="5.6"/><circle cx="655.9" cy="299" r="5.6"/><circle cx="647.7" cy="277.5" r="5.6"/><circle cx="637.9" cy="256.7" r="9"/><circle cx="626.5" cy="236.7" r="9"/></g><g class="ring" style="--i:11"><circle cx="694.7" cy="414.1" r="5.9"/><circle cx="695.5" cy="389.2" r="5.9"/><circle cx="694.3" cy="364.3" r="5.9"/><circle cx="691.1" cy="339.6" r="5.9"/><circle cx="686.1" cy="315.2" r="5.9"/><circle cx="679.1" cy="291.3" r="5.9"/><circle cx="670.3" cy="267.9" r="5.9"/><circle cx="659.6" cy="245.4" r="9"/><circle cx="647.3" cy="223.8" r="9"/></g></g>
+        <g fill="var(--accent)"><g class="ring" style="--i:0"><circle cx="425.9" cy="395.3" r="2.4"/><circle cx="418.7" cy="366.6" r="2.4"/></g><g class="ring" style="--i:1"><circle cx="450.3" cy="397.1" r="2.7"/><circle cx="448.3" cy="374.5" r="2.7"/><circle cx="439.5" cy="353.6" r="2.7"/></g><g class="ring" style="--i:2"><circle cx="474.8" cy="398.8" r="3"/><circle cx="474.1" cy="378.5" r="3"/><circle cx="469.2" cy="358.8" r="3"/><circle cx="460.3" cy="340.6" r="3"/></g><g class="ring" style="--i:3"><circle cx="499.2" cy="400.5" r="3.4"/><circle cx="498.3" cy="375.1" r="3.4"/><circle cx="492.2" cy="350.4" r="3.4"/><circle cx="481" cy="327.6" r="3.4"/></g><g class="ring" style="--i:4"><circle cx="523.6" cy="402.2" r="3.7"/><circle cx="523.4" cy="379.3" r="3.7"/><circle cx="519.7" cy="356.7" r="3.7"/><circle cx="512.4" cy="335" r="3.7"/><circle cx="501.8" cy="314.6" r="3.7"/></g><g class="ring" style="--i:5"><circle cx="548.1" cy="403.9" r="4"/><circle cx="547.9" cy="377.1" r="4"/><circle cx="543.4" cy="350.8" r="4"/><circle cx="534.9" cy="325.4" r="4"/><circle cx="522.6" cy="301.6" r="4"/></g><g class="ring" style="--i:6"><circle cx="572.5" cy="405.6" r="4.3"/><circle cx="572.7" cy="381.1" r="4.3"/><circle cx="569.8" cy="356.8" r="4.3"/><circle cx="563.9" cy="333" r="4.3"/><circle cx="555" cy="310.2" r="4.3"/><circle cx="543.4" cy="288.7" r="4.3"/></g><g class="ring" style="--i:7"><circle cx="597" cy="407.3" r="4.6"/><circle cx="597.4" cy="384.3" r="4.6"/><circle cx="595.4" cy="361.5" r="4.6"/><circle cx="591" cy="338.9" r="4.6"/><circle cx="584.3" cy="316.9" r="4.6"/><circle cx="575.3" cy="295.8" r="4.6"/><circle cx="564.1" cy="275.7" r="4.6"/></g><g class="ring" style="--i:8"><circle cx="621.4" cy="409" r="5"/><circle cx="621.9" cy="383.5" r="5"/><circle cx="619.6" cy="358" r="5"/><circle cx="614.8" cy="333" r="5"/><circle cx="607.3" cy="308.5" r="5"/><circle cx="597.3" cy="285" r="5"/><circle cx="584.9" cy="262.7" r="5"/></g><g class="ring" style="--i:9"><circle cx="645.8" cy="410.7" r="5.3"/><circle cx="646.4" cy="386.6" r="5.3"/><circle cx="644.9" cy="362.6" r="5.3"/><circle cx="641.2" cy="338.8" r="5.3"/><circle cx="635.3" cy="315.4" r="5.3"/><circle cx="627.4" cy="292.7" r="5.3"/><circle cx="617.5" cy="270.7" r="5.3"/><circle cx="605.7" cy="249.7" r="9"/></g><g class="ring" style="--i:10"><circle cx="670.3" cy="412.4" r="5.6"/><circle cx="671" cy="389.4" r="5.6"/><circle cx="669.9" cy="366.5" r="5.6"/><circle cx="667" cy="343.6" r="5.6"/><circle cx="662.3" cy="321.1" r="5.6"/><circle cx="655.9" cy="299" r="5.6"/><circle cx="647.7" cy="277.5" r="5.6"/><circle cx="637.9" cy="256.7" r="9"/><circle cx="626.5" cy="236.7" r="9"/></g><g class="ring" style="--i:11"><circle cx="694.7" cy="414.1" r="5.9"/><circle cx="695.5" cy="389.2" r="5.9"/><circle cx="694.3" cy="364.3" r="5.9"/><circle cx="691.1" cy="339.6" r="5.9"/><circle cx="686.1" cy="315.2" r="5.9"/><circle cx="679.1" cy="291.3" r="5.9"/><circle cx="670.3" cy="267.9" r="5.9"/><circle cx="659.6" cy="245.4" r="9"/><circle cx="647.3" cy="223.8" r="9"/></g></g>
         <g fill="none" stroke="var(--fig)" stroke-linecap="round" stroke-linejoin="round">
           <path d="M196 372L156 462L118 544" stroke-width="40"/><path d="M206 372L244 456L266 544" stroke-width="40"/>
           <path d="M112 548H138M262 548H292" stroke-width="20"/>
@@ -245,11 +259,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         <path d="M512 500.300L541 517.700M560 529L598 551.800" stroke="#d61f1f" stroke-width="9"/>
         <g transform="translate(352 403) rotate(31)"><rect x="-36" y="-25" width="72" height="46" rx="9" fill="#1f9d6e"/><path d="M-36 6H36V12a9 9 0 0 1-9 9H-27a9 9 0 0 1-9-9Z" fill="#177a55"/><circle cx="27" cy="-14" r="7" fill="#e8eeee"/><circle cx="27" cy="-14" r="3.4" fill="#0c242c"/></g>
         <ellipse cx="600" cy="556" rx="62" ry="11" fill="none" stroke="var(--label)" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round"/>
-        <text x="372" y="150" lang="ro">Modulul: talie – cap</text><text x="372" y="150" lang="en">Module: waist to head</text>
+        <text class="motto" x="374" y="141" lang="ro">Un simț în plus</text><text class="motto" x="374" y="141" lang="en">One more sense</text>
         <rect x="478" y="582" width="244" height="44" rx="22" fill="var(--ground)"/>
         <text x="600" y="613" text-anchor="middle" lang="ro">Bastonul: solul</text><text x="600" y="613" text-anchor="middle" lang="en">Cane: the ground</text>
       </svg>
-      <figcaption class="sr"><span lang="ro">Desen: o persoană merge cu bastonul alb. Vârful bastonului verifică solul din față, iar fasciculul modulului, prins sub mâner, acoperă zona de la talie la cap și detectează o creangă joasă.</span><span lang="en">Drawing: a person walks with a white cane. The cane tip checks the ground ahead, while the beam from the module under the handle covers waist to head height and detects a low branch.</span></figcaption>
+      <figcaption class="sr"><span lang="ro">Un simț în plus. Desen: o persoană merge cu bastonul alb. Vârful bastonului verifică solul din față, iar fasciculul modulului, prins sub mâner, acoperă zona de la talie la cap și detectează o creangă joasă.</span><span lang="en">One more sense. Drawing: a person walks with a white cane. The cane tip checks the ground ahead, while the beam from the module under the handle covers waist to head height and detects a low branch.</span></figcaption>
   </figure>
 </header>
 
@@ -264,14 +278,29 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <dl>
         <div><dt>WeWALK 2</dt><dd class="price"><span lang="ro">6.990 lei</span><span lang="en">6,990 lei</span></dd><dd class="note"><span lang="ro">Baston inteligent complet. Preț la eAccesibil, România.</span><span lang="en">A complete smart cane. Price at eAccesibil, Romania.</span></dd></div>
         <div><dt>Rango</dt><dd class="price"><span lang="ro">2.500 €</span><span lang="en">€2,500</span></dd><dd class="note"><span lang="ro">Modul pentru bastonul alb, cu semnale sonore în căști. Preț la CECIAA și Accessolutions, Franța.</span><span lang="en">A module for the white cane, with sound alerts in headphones. Price at CECIAA and Accessolutions, France.</span></dd></div>
-        <div><dt><span lang="ro">Prototipul PathSense</span><span lang="en">PathSense prototype</span></dt><dd class="price"><span lang="ro">piese de aproximativ 400 lei</span><span lang="en">parts of about 400 lei</span></dd><dd class="note"><span lang="ro">Doar costul pieselor. Încă nu avem un preț de vânzare.</span><span lang="en">The cost of the parts only. We don't have a selling price yet.</span></dd></div>
+        <div><dt><span lang="ro">Prototipul Lilieco</span><span lang="en">Lilieco prototype</span></dt><dd class="price"><span lang="ro">piese de aproximativ 400 lei</span><span lang="en">parts of about 400 lei</span></dd><dd class="note"><span lang="ro">Doar costul pieselor. Încă nu avem un preț de vânzare.</span><span lang="en">The cost of the parts only. We don't have a selling price yet.</span></dd></div>
       </dl>
       <p class="note muted small"><span lang="ro">Prețuri verificate pe 24 decembrie 2026.</span><span lang="en">Prices checked on 24 December 2026.</span></p>
     </div>
   </div>
 </section>
 
-<section class="band" id="cum" aria-labelledby="h-how">
+<section class="band name" aria-labelledby="h-name">
+  <div class="wrap">
+    <svg viewBox="0 0 520 320" aria-hidden="true" focusable="false">
+      <g transform="translate(20 70) scale(2.5)"><path d="M32 12Q34 12 35.4 11L38 5.6Q41 8.6 41 14Q50 14 60 7.6Q61 18 57 27Q52 22.2 46.6 29.6Q41.4 27.4 38.4 33.4Q36 37.6 32 39.4Q28 37.6 25.6 33.4Q22.6 27.4 17.4 29.6Q12 22.2 7 27Q3 18 4 7.6Q14 14 23 14Q23 8.6 26 5.6L28.6 11Q30 12 32 12Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="3.4" stroke-linejoin="round"/><g fill="var(--bg)"><circle cx="32" cy="17.8" r="2.8"/><circle cx="32" cy="25" r="2.8"/><circle cx="32" cy="32.2" r="2.8"/></g></g>
+      <g fill="var(--accent)"><g class="ring" style="--i:0"><circle cx="221.3" cy="128.3" r="2.6"/><circle cx="226.3" cy="143.8" r="2.6"/><circle cx="228" cy="160" r="2.6"/><circle cx="226.3" cy="176.2" r="2.6"/><circle cx="221.3" cy="191.7" r="2.6"/></g><g class="ring" style="--i:1"><circle cx="249.6" cy="115.7" r="3.1"/><circle cx="255.6" cy="132.9" r="3.1"/><circle cx="258.6" cy="150.9" r="3.1"/><circle cx="258.6" cy="169.1" r="3.1"/><circle cx="255.6" cy="187.1" r="3.1"/><circle cx="249.6" cy="204.3" r="3.1"/></g><g class="ring" style="--i:2"><circle cx="277.9" cy="103.1" r="3.5"/><circle cx="284.6" cy="121.4" r="3.5"/><circle cx="288.6" cy="140.5" r="3.5"/><circle cx="290" cy="160" r="3.5"/><circle cx="288.6" cy="179.5" r="3.5"/><circle cx="284.6" cy="198.6" r="3.5"/><circle cx="277.9" cy="216.9" r="3.5"/></g><g class="ring" style="--i:3"><circle cx="306.2" cy="90.4" r="4"/><circle cx="313.4" cy="109.6" r="4"/><circle cx="318.3" cy="129.5" r="4"/><circle cx="320.7" cy="149.8" r="4"/><circle cx="320.7" cy="170.2" r="4"/><circle cx="318.3" cy="190.5" r="4"/><circle cx="313.4" cy="210.4" r="4"/><circle cx="306.2" cy="229.6" r="4"/></g><g class="ring" style="--i:4"><circle cx="334.5" cy="77.8" r="4.4"/><circle cx="342.1" cy="97.6" r="4.4"/><circle cx="347.6" cy="118" r="4.4"/><circle cx="350.9" cy="138.9" r="4.4"/><circle cx="352" cy="160" r="4.4"/><circle cx="350.9" cy="181.1" r="4.4"/><circle cx="347.6" cy="202" r="4.4"/><circle cx="342.1" cy="222.4" r="4.4"/><circle cx="334.5" cy="242.2" r="4.4"/></g><g class="ring" style="--i:5"><circle cx="362.9" cy="65.2" r="4.8"/><circle cx="370" cy="83.4" r="4.8"/><circle cx="375.7" cy="102.1" r="4.8"/><circle cx="379.7" cy="121.1" r="4.8"/><circle cx="382.2" cy="140.5" r="4.8"/><circle cx="383" cy="160" r="4.8"/><circle cx="382.2" cy="179.5" r="4.8"/><circle cx="379.7" cy="198.9" r="4.8"/><circle cx="375.7" cy="217.9" r="4.8"/><circle cx="370" cy="236.6" r="4.8"/><circle cx="362.9" cy="254.8" r="4.8"/></g><g class="ring" style="--i:6"><circle cx="391.2" cy="52.6" r="5.3"/><circle cx="398.6" cy="71.3" r="8.5"/><circle cx="404.7" cy="90.5" r="8.5"/><circle cx="409.2" cy="110" r="8.5"/><circle cx="412.3" cy="129.9" r="8.5"/><circle cx="413.8" cy="149.9" r="8.5"/><circle cx="413.8" cy="170.1" r="5.3"/><circle cx="412.3" cy="190.1" r="5.3"/><circle cx="409.2" cy="210" r="5.3"/><circle cx="404.7" cy="229.5" r="5.3"/><circle cx="398.6" cy="248.7" r="5.3"/><circle cx="391.2" cy="267.4" r="5.3"/></g><g class="ring" style="--i:7"><circle cx="419.5" cy="40" r="5.8"/><circle cx="427.2" cy="59.1" r="8.5"/><circle cx="433.6" cy="78.7" r="8.5"/><circle cx="438.6" cy="98.7" r="8.5"/><circle cx="442.1" cy="118.9" r="8.5"/><circle cx="444.3" cy="139.4" r="8.5"/><circle cx="445" cy="160" r="5.8"/><circle cx="444.3" cy="180.6" r="5.8"/><circle cx="442.1" cy="201.1" r="5.8"/><circle cx="438.6" cy="221.3" r="5.8"/><circle cx="433.6" cy="241.3" r="5.8"/><circle cx="427.2" cy="260.9" r="5.8"/><circle cx="419.5" cy="280" r="5.8"/></g><g class="ring" style="--i:8"><circle cx="447.8" cy="27.4" r="6.2"/><circle cx="455.7" cy="46.9" r="6.2"/><circle cx="462.4" cy="66.8" r="6.2"/><circle cx="467.7" cy="87.1" r="8.5"/><circle cx="471.8" cy="107.7" r="8.5"/><circle cx="474.5" cy="128.5" r="6.2"/><circle cx="475.8" cy="149.5" r="6.2"/><circle cx="475.8" cy="170.5" r="6.2"/><circle cx="474.5" cy="191.5" r="6.2"/><circle cx="471.8" cy="212.3" r="6.2"/><circle cx="467.7" cy="232.9" r="6.2"/><circle cx="462.4" cy="253.2" r="6.2"/><circle cx="455.7" cy="273.1" r="6.2"/><circle cx="447.8" cy="292.6" r="6.2"/></g></g>
+      <path d="M520 92Q470 70 436 84" fill="none" stroke="var(--tree)" stroke-width="13" stroke-linecap="round"/><circle cx="436" cy="78" r="19" fill="var(--leaf2)"/><circle cx="462" cy="62" r="14" fill="var(--leaf)"/>
+    </svg>
+    <div>
+      <h2 id="h-name"><span lang="ro">Liliacul strigă și ascultă ecoul. Modulul face la fel.</span><span lang="en">A bat calls out and listens for the echo. Our module does the same.</span></h2>
+      <p><span lang="ro">Senzorul trimite ultrasunete, prea înalte ca să le auzim, și măsoară cât durează până se întorc. Așa află cât de aproape este obstacolul.</span><span lang="en">The sensor sends out ultrasound, too high for us to hear, and measures how long it takes to come back. That is how it knows how close the obstacle is.</span></p>
+      <p class="muted"><span lang="ro">De aici și numele: liliac și ecou, Lilieco. Liliacul este și o floare, iar de la ea am luat culoarea.</span><span lang="en">Hence the name: <span class="own" lang="ro">liliac</span>, Romanian for bat, plus echo. <span class="own" lang="ro">Liliac</span> also means lilac, which is where the colour comes from.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="band deep" id="cum" aria-labelledby="h-how">
   <div class="wrap">
     <div class="head">
       <h2 id="h-how"><span lang="ro">Cu cât e mai aproape, cu atât vibrează mai des</span><span lang="en">The closer it is, the faster it pulses</span></h2>
@@ -306,7 +335,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="band deep" aria-labelledby="h-build">
+<section class="band" aria-labelledby="h-build">
   <div class="wrap">
     <div class="head">
       <h2 id="h-build"><span lang="ro">De la câteva fire la un modul pe baston</span><span lang="en">From a handful of wires to a module on a cane</span></h2>
@@ -321,11 +350,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="band" id="stadiu" aria-labelledby="h-status">
+<section class="band deep" id="stadiu" aria-labelledby="h-status">
   <div class="wrap split">
     <div>
       <h2 id="h-status"><span lang="ro">Unde suntem</span><span lang="en">Where we are</span></h2>
-      <p class="muted"><span lang="ro">PathSense este un prototip. Nu se poate cumpăra încă.</span><span lang="en">PathSense is a prototype. You can't buy it yet.</span></p>
+      <p class="muted"><span lang="ro">Lilieco este un prototip. Nu se poate cumpăra încă.</span><span lang="en">Lilieco is a prototype. You can't buy it yet.</span></p>
     </div>
     <ol class="time" role="list">
       <li class="done"><span class="when"><span lang="ro">Noiembrie 2026</span><span lang="en">November 2026</span></span><span class="st"><span lang="ro">realizat</span><span lang="en">done</span></span>
@@ -340,7 +369,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="band coral quote" aria-label="Din presă" data-en="In the press">
+<section class="band lilac quote" aria-label="Din presă" data-en="In the press">
   <div class="wrap"><figure>
     <blockquote><span lang="ro">„Noi nu încercăm să scoatem bastonul din funcțiune. Noi doar adăugăm informație.”</span><span lang="en">“We're not trying to put the cane out of use. We just add information.”</span></blockquote>
     <figcaption><span lang="ro">Echipa, la Radio România Cluj, 15 decembrie 2026.</span><span lang="en">The team, on Radio România Cluj, 15 December 2026. Translated from Romanian.</span><br>
@@ -372,7 +401,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         <p class="muted"><span lang="ro">Căutăm un loc pentru sesiuni de testare și legătura cu utilizatorii locali. Mai târziu, ne dorim un proiect pilot.</span><span lang="en">We're looking for a place to hold test sessions and a link to local users. Later, we hope to run a pilot project.</span></p></article>
       <article id="parteneri"><h3><span lang="ro">Susțineți următorul pas</span><span lang="en">Back the next step</span></h3>
         <p><span lang="ro">Pentru investitori și parteneri.</span><span lang="en">For investors and partners.</span></p>
-        <p class="muted"><span lang="ro">PathSense este astăzi un proiect studențesc. Vrem să devină startup și căutăm finanțare pentru o primă serie pilot. Vă arătăm ce am construit și vă trimitem prezentarea.</span><span lang="en">PathSense is a student project today. We want to turn it into a startup, and we're looking for funding for a first pilot batch. We'll show you what we've built and send you our deck.</span></p></article>
+        <p class="muted"><span lang="ro">Lilieco este astăzi un proiect studențesc. Vrem să devină startup și căutăm finanțare pentru o primă serie pilot. Vă arătăm ce am construit și vă trimitem prezentarea.</span><span lang="en">Lilieco is a student project today. We want to turn it into a startup, and we're looking for funding for a first pilot batch. We'll show you what we've built and send you our deck.</span></p></article>
     </div>
     <a class="btn main" href="#contact"><span lang="ro">Luați legătura cu noi</span><span lang="en">Get in touch</span></a>
   </div>
@@ -399,7 +428,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <h2 id="h-contact"><span lang="ro">Hai să vorbim</span><span lang="en">Let's talk</span></h2>
     <div>
       <div id="reach">
-        <p><span class="mail"><span lang="ro">Echipa PathSense</span><span lang="en">The PathSense team</span></span></p>
+        <p><span class="mail"><span lang="ro">Echipa Lilieco</span><span lang="en">The Lilieco team</span></span></p>
         <p>Mario Mandra, Mario Puica, Sebastian Lera, Darius Valeanu<br><span lang="ro">Cluj-Napoca</span><span lang="en">Cluj-Napoca, Romania</span></p>
         <p><span lang="ro">Adresa de email va apărea aici în curând.</span><span lang="en">Our email address will appear here soon.</span></p>
       </div>
@@ -409,7 +438,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </main>
 <footer>
   <div class="wrap">
-    <span>© 2026 PathSense · UTCN Cluj-Napoca</span>
+    <span>© 2026 Lilieco · UTCN Cluj-Napoca</span>
     <span><span lang="ro">Prototip în dezvoltare. Nu înlocuiește bastonul alb sau instruirea de orientare.</span><span lang="en">Prototype in development. Does not replace the white cane or orientation training.</span></span>
   </div>
 </footer>
@@ -436,7 +465,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   const desc = document.querySelector('meta[name=description]');
   const TEXT = {
     ro: { title: document.title, nav: 'Principal', desc: desc.content },
-    en: { title: 'PathSense · white cane module', nav: 'Main', desc: 'PathSense is a module that clips onto a white cane and vibrates to warn of obstacles from waist to head height. A project by Mechatronics students at UTCN Cluj-Napoca.' }
+    en: { title: 'Lilieco · white cane module', nav: 'Main', desc: 'Lilieco is a module that clips onto a white cane and vibrates to warn of obstacles from waist to head height. A project by Mechatronics students at UTCN Cluj-Napoca.' }
   };
   const swaps = [...document.querySelectorAll('[data-en]')].map(el => {
     const attr = el.tagName === 'IMG' ? 'alt' : 'aria-label';
